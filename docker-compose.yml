@@ -30,6 +30,7 @@ services:
   app:
     <<: *app
     build: .
+    command: ["sh", "-c", "npm run db:migrate && npm start"]
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
