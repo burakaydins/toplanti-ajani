@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui/button";
 import { requireUserId } from "@/lib/auth";
-import { listTodos, setTodoDone } from "@/lib/tasks/todo";
+import { listTodos, setTodoDone } from "@/lib/tasks/todos";
 
 async function toggle(id: string, done: boolean) {
   "use server";

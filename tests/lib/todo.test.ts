@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { agentTasks } from "@/db/schema";
 import { approveTask, runTask } from "@/lib/tasks/approve";
 import { prepareDrafts } from "@/lib/tasks/executor";
-import { listTodos, setTodoDone } from "@/lib/tasks/todo";
+import { listTodos, setTodoDone } from "@/lib/tasks/todos";
 import { makeMeeting, resetDb } from "../helpers/db";
 
 vi.mock("@/lib/queue/boss", () => ({ enqueue: vi.fn() }));

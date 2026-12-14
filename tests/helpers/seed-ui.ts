@@ -45,6 +45,21 @@ await db.insert(agentTasks).values([
     confidence: "inferred",
   },
 ]);
+await db.insert(agentTasks).values([
+  {
+    meetingId,
+    type: "task_create",
+    title: "Raporu hazırla",
+    instruction: "Cumaya kadar uydurma raporu hazırla.",
+    params: { recipients: [], dueDate: "2026-12-18" },
+  },
+  {
+    meetingId,
+    type: "calendar_event",
+    title: "Takip toplantısı",
+    instruction: "Salı günü takip toplantısı koy.",
+  },
+]);
 await db.insert(agentTasks).values({
   meetingId,
   type: "research",
