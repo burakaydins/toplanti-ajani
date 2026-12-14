@@ -16,7 +16,9 @@ export default async function Meetings() {
       <h1 className="text-2xl font-semibold">Toplantılar</h1>
       <UploadForm />
       {meetings.length === 0 ? (
-        <p className="text-muted-foreground">Henüz toplantı yok. İlk kaydını yukarıdan yükle.</p>
+        <p className="text-muted-foreground text-center">
+          Henüz toplantı yok. İlk kaydını yukarıdan yükle.
+        </p>
       ) : (
         <ul className="space-y-2">
           {meetings.map((m) => (

@@ -73,14 +73,69 @@ export default async function SettingsPage({
           Ayarlar kaydedilemedi: bot adı boş olamaz, süre 1-3650 gün olmalı.
         </p>
       )}
-      {kaydedildi && <p role="status">Kaydedildi.</p>}
-      <form action={save} className="panel space-y-4">
+      {kaydedildi && (
+        <p role="status" className="chip tone-ok">
+          Kaydedildi
+        </p>
+      )}
+      <section className="panel space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="heading">Bu ay</h2>
+          <span className={`chip ${typeof active === "string" ? "tone-bad" : "tone-ok"}`}>
+            {typeof active === "string"
+              ? "Yapay zeka kapalı"
+              : `${active.provider.name === "gemini" ? "Gemini" : "Groq"} çalışıyor`}
+          </span>
+        </div>
+        {typeof active === "string" ? (
+          <p className="text-destructive">{active}</p>
+        ) : (
+          active.fallbackReason && (
+            <p className="text-sm">Yedek mod: {REASONS[active.fallbackReason]}</p>
+          )
+        )}
         <div className="space-y-1">
-          <Label htmlFor="botName">Bot adı</Label>
+          <div className="flex justify-between gap-3">
+            <span>Harcama</span>
+            <span className="font-semibold tabular-nums">
+              {spend.toFixed(2)} $ / {budget} $
+            </span>
+          </div>
+          <div aria-hidden className="bg-muted h-2 overflow-hidden rounded-full">
+            <div
+              className="bg-primary h-2 rounded-full"
+              style={{ width: `${budget ? Math.min(100, (spend / budget) * 100) : 0}%` }}
+            />
+          </div>
+        </div>
+        <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          {[
+            ["Web araması", searches.toLocaleString("tr-TR")],
+            ...(average > 0
+              ? [["Tahmini kalan toplantı", Math.floor(Math.max(0, budget - spend) / average)]]
+              : []),
+            ["Groq token (24 saat)", `${tokens.toLocaleString("tr-TR")} / 200.000`],
+            ["Groq ses (24 saat)", `${Math.round(audio / 60)} / 480 dk`],
+          ].map(([label, value]) => (
+            <div key={label} className="border-border flex justify-between gap-3 border-b pb-1">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <TestConnection />
+      </section>
+      <form action={save} className="panel space-y-4">
+        <h2 className="heading">Tercihler</h2>
+        <div className="space-y-1">
+          <Label htmlFor="botName">Asistanın adı</Label>
           <Input id="botName" name="botName" defaultValue={current.botName} required />
+          <p className="text-muted-foreground text-sm">
+            Toplantıda bu adla ya da “asistan” diyerek iş verebilirsin.
+          </p>
         </div>
         <div className="space-y-1">
-          <Label htmlFor="retentionDays">Saklama süresi (gün)</Label>
+          <Label htmlFor="retentionDays">Toplantılar kaç gün saklansın?</Label>
           <Input
             id="retentionDays"
             name="retentionDays"
@@ -92,7 +147,7 @@ export default async function SettingsPage({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="llmMode">Analiz sağlayıcısı</Label>
+          <Label htmlFor="llmMode">Analizi kim yapsın?</Label>
           <select id="llmMode" name="llmMode" defaultValue={current.llmMode} className="field">
             <option value="gemini">Gemini (aylık kredi)</option>
             <option value="free">Groq (ücretsiz)</option>
@@ -100,30 +155,9 @@ export default async function SettingsPage({
         </div>
         <Button type="submit">Kaydet</Button>
       </form>
-      <section className="panel space-y-1">
-        <h2 className="font-semibold">Kullanım</h2>
-        <p>
-          Aktif sağlayıcı:{" "}
-          {typeof active === "string"
-            ? `yok (${active})`
-            : `${active.provider.name === "gemini" ? "Gemini" : "Groq"}${
-                active.fallbackReason ? ` (yedek mod: ${REASONS[active.fallbackReason]})` : ""
-              }`}
-        </p>
-        <p>
-          Bu ay: {spend.toFixed(2)} $ / {budget} $
-        </p>
-        <p>Bu ay web araması: {searches.toLocaleString("tr-TR")}</p>
-        {average > 0 && (
-          <p>Tahmini kalan toplantı: {Math.floor(Math.max(0, budget - spend) / average)}</p>
-        )}
-        <p>Groq, son 24 saat: {tokens.toLocaleString("tr-TR")} / 200.000 token</p>
-        <p>Groq ses, son 24 saat: {Math.round(audio / 60)} / 480 dakika</p>
-      </section>
-      <TestConnection />
-      <section className="panel space-y-1">
+      <section className="panel stripe tone-info space-y-1">
         <h2 className="font-semibold">Verilerin nereye gidiyor?</h2>
-        <p>
+        <p className="text-sm">
           Ses dosyaları ve veritabanı bu bilgisayarda kalır. Yazıya dökmek için ses,{" "}
           {env().TRANSCRIPTION_MODE === "gemini" ? "Google (Gemini)" : "Groq"} sunucularına; analiz
           için transkript metni{" "}
