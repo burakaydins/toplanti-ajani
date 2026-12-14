@@ -79,3 +79,29 @@ test("tetikleyici yoksa görev tespiti çağrısı yapılmaz", async () => {
   await analyzeMeeting(id);
   expect(mocks.runLLM).toHaveBeenCalledTimes(1);
 });
+
+test("göreve dönüşen istek aksiyon maddelerinde yinelenmez", async () => {
+  const action = (what: string, sourceQuote: string) => ({
+    who: null,
+    what,
+    due: null,
+    sourceQuote,
+    timestampSec: 40,
+  });
+  const reply = mocks.runLLM.getMockImplementation()!;
+  mocks.runLLM.mockImplementation(async (request: { system: string }) => {
+    const result = await reply(request);
+    if (!request.system.includes("GÖREV TESPİTİ")) {
+      result.data.actionItems = [
+        action("E-posta hazırlamak", "bunu ekibe e-posta olarak hazırla"),
+        action("Fiyat araştırmak", "Rakip fiyatlarını da birinin araştırması lazım."),
+      ];
+    }
+    return result;
+  });
+  await analyzeMeeting(id);
+  const [notes] = await db.select().from(meetingNotes);
+  expect((notes.actionItems as { what: string }[]).map((a) => a.what)).toEqual([
+    "Fiyat araştırmak",
+  ]);
+});

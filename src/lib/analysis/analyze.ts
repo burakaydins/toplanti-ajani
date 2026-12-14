@@ -119,7 +119,16 @@ export async function analyzeMeeting(meetingId: string): Promise<void> {
     summary: notes.summary,
     topics: notes.topics,
     decisions: notes.decisions,
-    actionItems: notes.actionItems,
+    // Asistana verilen iş zaten görev kartında; aksiyon maddelerinde ikinci kez gösterilmez.
+    actionItems: notes.actionItems.filter((a) => {
+      const quote = normalize(a.sourceQuote);
+      return !explicit.some((t) => {
+        const asked = normalize(t.sourceQuote);
+        return (
+          quote && haystack.includes(asked) && (asked.includes(quote) || quote.includes(asked))
+        );
+      });
+    }),
     openQuestions: notes.openQuestions,
     feedback: notes.feedback,
     speakerStats: speakerStats(segments),
