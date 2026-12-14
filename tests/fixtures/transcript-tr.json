@@ -1,0 +1,21 @@
+[
+  {
+    "speaker": "Deniz",
+    "start": 0,
+    "end": 30,
+    "text": "Bugün uydurma Mavi Proje'nin teslim tarihini konuşacağız."
+  },
+  { "speaker": "Ece", "start": 30, "end": 40, "text": "Teslimi cuma gününe alalım." },
+  {
+    "speaker": "Deniz",
+    "start": 40,
+    "end": 55,
+    "text": "Asistan, bunu ekibe e-posta olarak hazırla."
+  },
+  {
+    "speaker": "Ece",
+    "start": 55,
+    "end": 70,
+    "text": "Rakip fiyatlarını da birinin araştırması lazım."
+  }
+]
