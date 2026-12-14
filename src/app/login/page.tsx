@@ -23,8 +23,11 @@ export default async function Login({
 }) {
   const { hata } = await searchParams;
   return (
-    <main className="panel mx-auto mt-20 max-w-sm space-y-4">
-      <h1 className="text-2xl font-semibold">Toplantı Ajanı</h1>
+    <main className="panel mx-auto mt-20 max-w-sm space-y-4 !p-7">
+      <h1 className="flex items-center gap-3 text-2xl font-bold">
+        <span aria-hidden className="bg-rec ring-rec/25 size-3.5 rounded-full ring-4" />
+        Toplantı Ajanı
+      </h1>
       {hata && (
         <p role="alert" className="text-destructive">
           E-posta veya şifre yanlış.

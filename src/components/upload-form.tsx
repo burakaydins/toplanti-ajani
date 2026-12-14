@@ -1,20 +1,19 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export function UploadForm() {
   const router = useRouter();
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const file = form.get("file") as File;
-    const query = new URLSearchParams({ filename: file.name, title: String(form.get("title")) });
+  const [title, setTitle] = useState("");
+
+  /** Dosya seçilir ya da bırakılır bırakılmaz yüklenir; ayrı bir düğme yok. */
+  function upload(file: File | undefined) {
+    if (!file || progress !== null) return;
+    const query = new URLSearchParams({ filename: file.name, title });
     const request = new XMLHttpRequest();
     request.open("POST", `/api/meetings/upload?${query}`);
     request.setRequestHeader("content-type", "application/octet-stream");
@@ -37,26 +36,47 @@ export function UploadForm() {
   }
 
   return (
-    <form onSubmit={submit} className="panel space-y-3">
-      <h2 className="font-semibold">Kayıt yükle</h2>
-      <div className="space-y-1">
-        <Label htmlFor="file">Zoom kaydı (mp4, m4a, mp3, wav)</Label>
-        <Input id="file" name="file" type="file" required accept=".mp4,.m4a,.mp3,.wav" />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="title">Başlık (isteğe bağlı)</Label>
-        <Input id="title" name="title" />
-      </div>
-      <Button type="submit" disabled={progress !== null}>
-        {progress === null ? "Yükle" : `Yükleniyor %${progress}`}
-      </Button>
-      {progress !== null && <progress className="block w-full" value={progress} max={100} />}
+    <section className="space-y-2">
+      <label
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          upload(e.dataTransfer.files[0]);
+        }}
+        className="border-primary/50 bg-primary/5 hover:bg-primary/10 focus-within:ring-ring flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-5 py-8 text-center transition-colors focus-within:ring-3"
+      >
+        <span className="bg-primary text-primary-foreground rounded-full px-6 py-2.5 text-base font-semibold">
+          {progress === null ? "Kayıt yükle" : `Yükleniyor %${progress}`}
+        </span>
+        <span className="text-muted-foreground text-sm">
+          Dosyayı buraya bırak ya da tıklayıp seç (mp4, m4a, mp3, wav)
+        </span>
+        <input
+          type="file"
+          className="sr-only"
+          accept=".mp4,.m4a,.mp3,.wav"
+          disabled={progress !== null}
+          onChange={(e) => {
+            upload(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        {progress !== null && (
+          <progress className="accent-primary w-full max-w-xs" value={progress} max={100} />
+        )}
+      </label>
+      <Input
+        aria-label="Başlık (isteğe bağlı)"
+        placeholder="İstersen yüklemeden önce başlık yaz"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
       {error && (
         <p role="alert" className="text-destructive">
           {error}
         </p>
       )}
-    </form>
+    </section>
   );
 }
 

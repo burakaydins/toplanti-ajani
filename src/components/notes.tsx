@@ -6,12 +6,20 @@ export const clock = (sec: number | null) =>
 
 type Item = { at?: number | null; body: React.ReactNode };
 
-function Section({ title, items }: { title: string; items: Item[] }) {
+function Section({
+  title,
+  items,
+  tone = "tone-quiet",
+}: {
+  title: string;
+  items: Item[];
+  tone?: string;
+}) {
   if (!items.length) return null;
   const timed = items.some((item) => item.at != null);
   return (
-    <section className="space-y-2">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <section className={`panel space-y-3 ${tone}`}>
+      <h2 className="heading">{title}</h2>
       <ul className={timed ? "space-y-3" : "marker:text-primary list-disc space-y-1.5 pl-5"}>
         {items.map((item, i) =>
           timed ? (
@@ -48,13 +56,14 @@ export function NotesView({
   const stats = notes.speakerStats as { speaker: string; percent: number }[] | null;
   return (
     <div className="space-y-8">
-      <section className="panel space-y-2">
+      <section className="panel stripe tone-info space-y-2">
         <h2 className="text-lg font-semibold">Özet</h2>
         <p>{notes.summary}</p>
       </section>
       {children}
       <Section
         title="Kararlar"
+        tone="tone-ok"
         items={decisions.map((d) => ({
           at: d.timestampSec,
           body: (
@@ -67,6 +76,7 @@ export function NotesView({
       />
       <Section
         title="Aksiyon maddeleri"
+        tone="tone-warn"
         items={actions.map((a) => ({
           at: a.timestampSec,
           body: (
@@ -79,7 +89,11 @@ export function NotesView({
           ),
         }))}
       />
-      <Section title="Açık sorular" items={plain((notes.openQuestions ?? []) as string[])} />
+      <Section
+        title="Açık sorular"
+        tone="tone-info"
+        items={plain((notes.openQuestions ?? []) as string[])}
+      />
       <Section
         title="Konuşulan başlıklar"
         items={topics.map((t) => ({

@@ -26,7 +26,10 @@ export default async function Todos() {
       )}
       <ul className="space-y-3">
         {todos.map((todo) => (
-          <li key={todo.id} className="panel flex flex-wrap items-start justify-between gap-3">
+          <li
+            key={todo.id}
+            className={`panel stripe flex flex-wrap items-start justify-between gap-3 ${todo.completed ? "tone-ok" : "tone-warn"}`}
+          >
             <div className="min-w-0 space-y-1">
               <p className={todo.completed ? "text-muted-foreground line-through" : "font-medium"}>
                 {todo.title}
@@ -40,7 +43,7 @@ export default async function Todos() {
               </p>
             </div>
             <form action={toggle.bind(null, todo.id, !todo.completed)}>
-              <Button type="submit" variant="outline">
+              <Button type="submit" variant={todo.completed ? "outline" : "default"}>
                 {todo.completed ? "Geri al" : "Tamamlandı"}
               </Button>
             </form>

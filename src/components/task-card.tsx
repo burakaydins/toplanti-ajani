@@ -8,24 +8,24 @@ import type { TaskStatus } from "@/db/schema";
 import type { MeetingDetail } from "@/lib/detail";
 import type { Draft, ResearchResult } from "@/lib/tasks/types";
 
-const STATUS: Record<TaskStatus, string> = {
-  pending_approval: "Onay bekliyor",
-  approved: "Onaylandı",
-  running: "Çalışıyor",
-  done: "Tamamlandı",
-  rejected: "Reddedildi",
-  failed: "Başarısız",
+const STATUS: Record<TaskStatus, [string, string]> = {
+  pending_approval: ["Onayını bekliyor", "tone-warn"],
+  approved: ["Onaylandı", "tone-info"],
+  running: ["Çalışıyor", "tone-info"],
+  done: ["Tamamlandı", "tone-ok"],
+  rejected: ["Reddedildi", "tone-quiet"],
+  failed: ["Başarısız", "tone-bad"],
 };
 
 export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
   const open = task.status === "pending_approval" || task.status === "failed";
   return (
-    <Card className="[--card-spacing:--spacing(5)]">
+    <Card className={`stripe [--card-spacing:--spacing(5)] ${STATUS[task.status][1]}`}>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           {task.title}
           {task.confidence === "inferred" && <Badge variant="outline">Öneri</Badge>}
-          <Badge variant="secondary">{STATUS[task.status]}</Badge>
+          <span className={`chip ${STATUS[task.status][1]}`}>{STATUS[task.status][0]}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">

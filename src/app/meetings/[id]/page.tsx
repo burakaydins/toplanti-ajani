@@ -24,10 +24,13 @@ export default async function Meeting({ params }: { params: Promise<{ id: string
   if (!detail) notFound();
   const { meeting, transcript, notes, tasks } = detail;
   const working = tasks.some((t) => ["approved", "running"].includes(t.status));
+  // Senden iş bekleyen görevler üstte.
+  const rank = (status: string) => (["pending_approval", "failed"].includes(status) ? 0 : 1);
+  const waitingFirst = [...tasks].sort((a, b) => rank(a.status) - rank(b.status));
   const taskList = tasks.length > 0 && (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Yapay zekaya verilen görevler</h2>
-      {tasks.map((task) => (
+      <h2 className="heading tone-warn">Yapay zekaya verilen görevler</h2>
+      {waitingFirst.map((task) => (
         <TaskCard key={task.id} task={task} />
       ))}
     </section>
@@ -56,14 +59,19 @@ export default async function Meeting({ params }: { params: Promise<{ id: string
           </form>
         </div>
       )}
-      {notes && (
-        <ShareNotes
-          id={meeting.id}
-          text={notesMarkdown(meeting.title, meeting.createdAt, notes)}
-          canSend={mailConfigured()}
-        />
-      )}
       {notes ? <NotesView notes={notes}>{taskList}</NotesView> : taskList}
+      {notes && (
+        <details className="panel">
+          <summary className="cursor-pointer text-lg font-semibold">Notları paylaş</summary>
+          <div className="mt-4">
+            <ShareNotes
+              id={meeting.id}
+              text={notesMarkdown(meeting.title, meeting.createdAt, notes)}
+              canSend={mailConfigured()}
+            />
+          </div>
+        </details>
+      )}
       {transcript && (
         <details className="panel">
           <summary className="cursor-pointer text-lg font-semibold">Transkript</summary>
