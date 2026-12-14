@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { db } from "@/db";
 import { llmUsage } from "@/db/schema";
-import { monthSpendUsd } from "@/lib/ai/budget";
+import { billingMonth, monthSpendUsd } from "@/lib/ai/budget";
 import { QuotaError } from "@/lib/ai/errors";
 import { RateLimiter } from "@/lib/ai/rate-limit";
 import { pickProvider, resetLimiters, runLLM } from "@/lib/ai/router";
@@ -57,10 +57,14 @@ test("yedek de gemini ise bütçe yine delinmez", async () => {
   await expect(pickProvider({ inputTokens: 1000, outputTokens: 0 })).rejects.toThrow(QuotaError);
 });
 
-test("geçen ayın harcaması sayılmaz", async () => {
-  await spend(5, new Date("2026-11-30T23:59:00Z"));
-  await spend(1, new Date("2026-12-02T00:00:00Z"));
+test("geçen ayın harcaması Pasifik saatine göre sayılmaz", async () => {
+  // 1 Aralık 07:30 UTC, Pasifik saatinde hâlâ 30 Kasım 23:30 PST'dir.
+  await spend(5, new Date("2026-12-01T07:30:00Z"));
+  await spend(1, new Date("2026-12-01T08:00:00Z"));
   expect(await monthSpendUsd(new Date("2026-12-14T00:00:00Z"))).toBeCloseTo(1);
+  // Yaz saatinde (PDT = UTC-7) ay sınırı 07:00 UTC olur.
+  expect(billingMonth(new Date("2026-07-01T06:59:59Z")).key).toBe("2026-06");
+  expect(billingMonth(new Date("2026-07-01T07:00:00Z")).key).toBe("2026-07");
 });
 
 test("429 yanıtı bekleme süresiyle QuotaError olur", async () => {

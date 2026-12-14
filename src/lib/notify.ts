@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { meetingNotes, meetings, settings, users } from "@/db/schema";
-import { monthSpendUsd } from "./ai/budget";
+import { billingMonth, monthSpendUsd } from "./ai/budget";
 import { env } from "./env";
 import { mailConfigured, sendMail } from "./mail";
 
@@ -29,7 +29,7 @@ export async function warnBudgetIfNeeded(now = new Date()): Promise<void> {
   const [admin] = await db.select().from(users).where(eq(users.role, "admin")).limit(1);
   const [first] = admin ? [admin] : await db.select().from(users).limit(1);
   if (!first) return;
-  const key = `budget_warned:${now.toISOString().slice(0, 7)}`;
+  const key = `budget_warned:${billingMonth(now).key}`;
   const claimed = await db
     .insert(settings)
     .values({ key, value: true })
