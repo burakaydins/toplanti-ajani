@@ -3,12 +3,13 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { agentTasks, llmUsage, meetings } from "@/db/schema";
 import { getTranscriptionProvider, resetLimiters, runLLM } from "@/lib/ai/router";
 import { extractAudio } from "@/lib/audio/ffmpeg";
+import { getBoss, stopQueue } from "@/lib/queue/boss";
 import { sweepStuck } from "@/lib/recover";
 import { makeMeeting, resetDb } from "../helpers/db";
 import { groqReply, setEnv } from "../helpers/fakes";
@@ -37,6 +38,12 @@ const tmpFile = async (name: string) => {
   await writeFile(path, "x");
   return path;
 };
+
+// Takılan iş taraması kuyruk tablolarına bakar; boş veritabanında önce kurulmaları gerekir.
+beforeAll(async () => {
+  await getBoss();
+  await stopQueue();
+});
 
 beforeEach(async () => {
   await resetDb();
