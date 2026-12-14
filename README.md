@@ -8,6 +8,8 @@ için **ses ve transkript Google (Gemini) ya da Groq sunucularına gönderilir.*
 - Kayıt (mp4, m4a, mp3, wav) üç yolla gelir: elle yüklersin, Zoom'un kayıt klasöründen kendiliğinden
   alınır ya da Mac'te [`kayit.sh`](kayit.sh) ile toplantı sesini kaydedersin.
 - Özet, başlıklar, kararlar, aksiyon maddeleri, açık sorular ve toplantı geri bildirimi çıkar.
+- Notları Markdown olarak indirir ya da kopyalarsın; transkript, alıntılar, geri bildirim ve görevler
+  bu metne girmez.
 - "Asistan, bunu e-posta olarak hazırla" gibi istekleri görev olarak listeler.
 - Onayladığın görevi yürütür: e-posta gönderir (SMTP ayarı gerekir), Markdown doküman verir ya da
   web'de araştırıp kaynaklı not çıkarır (Gemini gerekir).

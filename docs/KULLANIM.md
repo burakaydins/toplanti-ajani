@@ -14,6 +14,11 @@ Konuşma dağılımı yalnız konuşmacı bilgisi varsa gösterilir; Groq Whispe
 
 "Kota bekleniyor" görürsen iş kaybolmaz, yazılan saatten sonra kendiliğinden devam eder.
 
+## Paylaşmak
+Toplantı sayfasında **Notları indir** bir Markdown dosyası verir, **Kopyala** aynı metni panoya alır. İçinde
+başlık, tarih, özet, kararlar, aksiyonlar, açık sorular ve başlıklar bulunur. Transkript, alıntılar, geri
+bildirim, konuşma dağılımı ve görevler dahil edilmez. Göndermeden önce metne bir göz at.
+
 ## Görevler
 - Toplantıda "asistan", "yapay zeka", "AI" ya da botun adını söyleyip iş ver.
 - "Öneri" etiketli görevler açıkça istenmemiş, bağlamdan çıkarılmıştır.

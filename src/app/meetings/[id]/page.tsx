@@ -4,8 +4,10 @@ import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { clock, NotesView } from "@/components/notes";
 import { Button } from "@/components/ui/button";
+import { ShareNotes } from "@/components/share-notes";
 import { StatusBadge } from "@/components/status-badge";
 import { TaskCard } from "@/components/task-card";
+import { notesMarkdown } from "@/lib/analysis/markdown";
 import { requireUserId } from "@/lib/auth";
 import { getMeetingDetail } from "@/lib/detail";
 import { retryMeeting } from "@/lib/meetings";
@@ -52,6 +54,9 @@ export default async function Meeting({ params }: { params: Promise<{ id: string
             <Button type="submit">Tekrar dene</Button>
           </form>
         </div>
+      )}
+      {notes && (
+        <ShareNotes id={meeting.id} text={notesMarkdown(meeting.title, meeting.createdAt, notes)} />
       )}
       {notes ? <NotesView notes={notes}>{taskList}</NotesView> : taskList}
       {transcript && (
