@@ -42,9 +42,6 @@ export function ShareNotes({ id, text, canSend }: { id: string; text: string; ca
         <Button variant="outline" onClick={copy}>
           Kopyala
         </Button>
-        <p role="status" className="text-muted-foreground text-sm">
-          {message}
-        </p>
       </div>
       {canSend && (
         <form onSubmit={send} className="flex flex-wrap items-end gap-2">
@@ -53,10 +50,14 @@ export function ShareNotes({ id, text, canSend }: { id: string; text: string; ca
             <Input id="share-to" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <Button type="submit" variant="outline" disabled={busy || !to.trim()}>
-            Gönder
+            {busy ? "Gönderiliyor…" : "Gönder"}
           </Button>
         </form>
       )}
+      {/* Sonuç, basılan düğmenin hemen altında görünsün. */}
+      <p role="status" className="text-sm font-medium empty:hidden">
+        {message}
+      </p>
       <p className="text-muted-foreground text-sm">
         Transkript, alıntılar, geri bildirim ve görevler dahil edilmez.
       </p>
