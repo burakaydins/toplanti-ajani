@@ -7,10 +7,10 @@ yürüten, kendi bilgisayarında çalışan bir araç.
 - Kayıt dosyası (mp4, m4a, mp3, wav) yüklersin.
 - Özet, kararlar, aksiyon maddeleri, açık sorular ve toplantı geri bildirimi çıkar.
 - "Asistan, bunu e-posta olarak hazırla" gibi istekleri görev olarak listeler.
-- Onayladığında e-posta gönderir ya da Markdown doküman verir.
+- Onayladığında e-posta gönderir, Markdown doküman verir ya da web'de araştırıp kaynaklı not çıkarır.
 
-Henüz yok: toplantıya giren bot, canlı mod, yerel model (Ollama / Whisper), araştırma, görev ve
-takvim entegrasyonları.
+Henüz yok: toplantıya giren bot, canlı mod, yerel model (Ollama / Whisper), görev ve takvim
+entegrasyonları. Sırası [yol haritasında](docs/YOL_HARITASI.md).
 
 ## Hızlı başlangıç
 ```bash
@@ -19,7 +19,8 @@ docker compose up -d --build
 ```
 Sonra `.env`'deki `APP_BASE_URL` adresini aç.
 
-Belgeler: [Kurulum](docs/KURULUM.md) · [Kullanım](docs/KULLANIM.md) · [Spesifikasyon](docs/SPEC.md)
+Belgeler: [Kurulum](docs/KURULUM.md) · [Kullanım](docs/KULLANIM.md) · [Spesifikasyon](docs/SPEC.md) ·
+[Yol haritası](docs/YOL_HARITASI.md) · [Katkı](CONTRIBUTING.md)
 
 ## Lisans
 Bu proje MIT lisanslıdır. Bağımlılıklar kendi lisanslarıyla gelir (Next.js, Auth.js, pg-boss,
