@@ -10,6 +10,7 @@ import { TaskCard } from "@/components/task-card";
 import { notesMarkdown } from "@/lib/analysis/markdown";
 import { requireUserId } from "@/lib/auth";
 import { getMeetingDetail } from "@/lib/detail";
+import { mailConfigured } from "@/lib/mail";
 import { retryMeeting } from "@/lib/meetings";
 
 async function retry(id: string) {
@@ -56,7 +57,11 @@ export default async function Meeting({ params }: { params: Promise<{ id: string
         </div>
       )}
       {notes && (
-        <ShareNotes id={meeting.id} text={notesMarkdown(meeting.title, meeting.createdAt, notes)} />
+        <ShareNotes
+          id={meeting.id}
+          text={notesMarkdown(meeting.title, meeting.createdAt, notes)}
+          canSend={mailConfigured()}
+        />
       )}
       {notes ? <NotesView notes={notes}>{taskList}</NotesView> : taskList}
       {transcript && (
