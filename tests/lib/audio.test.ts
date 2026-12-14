@@ -48,3 +48,34 @@ test("parça zamanları kaydırılır, yüklenen dosya silinir", async () => {
   expect(row.segments.map((s) => s.start)).toEqual([1, 601]);
   await expect(access(source)).rejects.toThrow();
 }, 60_000);
+
+test("boş dönen transkript önbelleğe yapışmaz, tekrar denemede yeniden çalışır", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "au-"));
+  setEnv({ DATA_DIR: dir });
+  await mkdir(join(dir, "uploads"));
+  const source = join(dir, "uploads", "b.wav");
+  await sine(source, 3);
+  const { meeting } = await makeMeeting();
+  await db.update(meetings).set({ audioPath: source }).where(eq(meetings.id, meeting.id));
+
+  let calls = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      calls++;
+      const segments = calls === 1 ? [] : [{ start: 0, end: 1, text: "merhaba" }];
+      return new Response(JSON.stringify({ segments }));
+    }),
+  );
+
+  await transcribeMeeting(meeting.id);
+  expect(await db.select().from(transcripts)).toHaveLength(0);
+
+  // Eski sürümden kalma boş transkript satırı olsa bile tekrar deneme takılmaz.
+  await db.insert(transcripts).values({ meetingId: meeting.id, segments: [], provider: "groq" });
+  await transcribeMeeting(meeting.id);
+
+  const [row] = await db.select().from(transcripts);
+  expect(calls).toBe(2);
+  expect(row.segments.map((s) => s.text)).toEqual(["merhaba"]);
+}, 60_000);

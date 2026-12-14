@@ -33,7 +33,8 @@ async function prepareChunks(meetingId: string, audioPath: string): Promise<stri
 
 export async function transcribeMeeting(meetingId: string): Promise<void> {
   const [done] = await db.select().from(transcripts).where(eq(transcripts.meetingId, meetingId));
-  if (done) return;
+  if (done?.segments.length) return;
+  if (done) await db.delete(transcripts).where(eq(transcripts.id, done.id));
   const [meeting] = await db.select().from(meetings).where(eq(meetings.id, meetingId));
   if (!meeting?.audioPath) throw new AudioError("Ses bulunamadı");
 
@@ -55,6 +56,10 @@ export async function transcribeMeeting(meetingId: string): Promise<void> {
     }
     const offset = index * CHUNK_SECONDS;
     segments.push(...part.map((s) => ({ ...s, start: s.start + offset, end: s.end + offset })));
+  }
+  if (!segments.length) {
+    await Promise.all(chunks.map((chunk) => rm(`${chunk}.json`, { force: true })));
+    return;
   }
   await db.insert(transcripts).values({ meetingId, segments, provider }).onConflictDoNothing();
 }
