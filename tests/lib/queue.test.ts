@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/queue/boss", () => ({ enqueue: mocks.enqueue }));
 vi.mock("@/lib/audio/transcribe", () => ({ transcribeMeeting: mocks.transcribe }));
+vi.mock("@/lib/tasks/executor", () => ({ prepareDrafts: vi.fn() }));
 vi.mock("@/lib/analysis/analyze", () => ({ analyzeMeeting: mocks.analyze }));
 
 let id: string;

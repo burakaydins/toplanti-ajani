@@ -5,6 +5,7 @@ import { QuotaError } from "@/lib/ai/errors";
 import { analyzeMeeting } from "@/lib/analysis/analyze";
 import { AudioError } from "@/lib/audio/ffmpeg";
 import { transcribeMeeting } from "@/lib/audio/transcribe";
+import { prepareDrafts } from "@/lib/tasks/executor";
 import { enqueue } from "./boss";
 
 const update = (id: string, values: Partial<typeof meetings.$inferInsert>) =>
@@ -22,6 +23,7 @@ async function transcribe(meetingId: string) {
 async function analyze(meetingId: string) {
   await update(meetingId, { status: "analyzing", error: null, waitingUntil: null });
   await analyzeMeeting(meetingId);
+  await prepareDrafts(meetingId);
   await update(meetingId, { status: "done" });
   await enqueue("notify", { meetingId });
 }

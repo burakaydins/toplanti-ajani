@@ -1,15 +1,30 @@
 import { clock } from "@/components/notes";
+import { TaskActions } from "@/components/task-actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { TaskStatus } from "@/db/schema";
 import type { MeetingDetail } from "@/lib/detail";
+import type { Draft } from "@/lib/tasks/types";
+
+const STATUS: Record<TaskStatus, string> = {
+  pending_approval: "Onay bekliyor",
+  approved: "Onaylandı",
+  running: "Çalışıyor",
+  done: "Tamamlandı",
+  rejected: "Reddedildi",
+  failed: "Başarısız",
+};
 
 export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
+  const supported = task.type === "email_draft" || task.type === "document";
+  const open = task.status === "pending_approval" || task.status === "failed";
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           {task.title}
           {task.confidence === "inferred" && <Badge variant="outline">Öneri</Badge>}
+          <Badge variant="secondary">{STATUS[task.status]}</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
@@ -17,6 +32,21 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
         {task.sourceQuote && (
           <p className="text-muted-foreground text-sm">
             {clock(task.timestampSec)} {task.requestedBy} “{task.sourceQuote}”
+          </p>
+        )}
+        {task.status === "failed" && <p className="text-destructive">{task.error}</p>}
+        {task.status === "done" && task.type === "document" && (
+          <a href={`/api/tasks/${task.id}/download`} className="underline">
+            Dokümanı indir
+          </a>
+        )}
+        {task.status === "done" && task.type === "email_draft" && <p>E-posta gönderildi.</p>}
+        {open && supported && (
+          <TaskActions id={task.id} type={task.type} draft={task.draft as Draft | null} />
+        )}
+        {open && !supported && (
+          <p className="text-muted-foreground text-sm">
+            Bu görev türü Faz 2&apos;de yapılabilecek.
           </p>
         )}
       </CardContent>

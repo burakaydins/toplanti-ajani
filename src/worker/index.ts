@@ -1,6 +1,7 @@
 import { runMeetingStep } from "@/lib/queue/handlers";
 import { getBoss } from "@/lib/queue/boss";
 import type { JobData, JobName } from "@/lib/queue/names";
+import { runTask } from "@/lib/tasks/approve";
 
 const boss = await getBoss();
 
@@ -14,6 +15,7 @@ async function on(name: JobName, handler: (data: JobData, lastAttempt: boolean) 
 
 await on("transcribe", (d, last) => runMeetingStep(d.meetingId!, "transcribe", last));
 await on("analyze", (d, last) => runMeetingStep(d.meetingId!, "analyze", last));
+await on("execute-task", (d) => runTask(d.taskId!));
 
 console.log("worker hazır");
 
