@@ -1,0 +1,49 @@
+name: toplanti-ajani
+
+x-app: &app
+  image: toplanti-ajani
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-toplanti}@postgres:5432/toplanti
+    DATA_DIR: /data
+  volumes:
+    - appdata:/data
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-toplanti}
+      POSTGRES_DB: toplanti
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d toplanti"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    <<: *app
+    command: ["npm", "run", "worker"]
+    pull_policy: never
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:
