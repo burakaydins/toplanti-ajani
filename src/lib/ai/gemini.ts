@@ -9,10 +9,17 @@ import type { LLMProvider, LLMRequest } from "./types";
 export const GEMINI_MAX_OUTPUT = 16_000;
 
 type Client = { models: { generateContent(req: never): Promise<unknown> } };
+type Grounding = {
+  webSearchQueries?: string[];
+  searchEntryPoint?: { renderedContent?: string };
+  groundingChunks?: { web?: { uri?: string; title?: string } }[];
+};
 type Reply = {
   text?: string;
+  candidates?: { groundingMetadata?: Grounding }[];
   usageMetadata?: {
     promptTokenCount?: number;
+    toolUsePromptTokenCount?: number;
     candidatesTokenCount?: number;
     thoughtsTokenCount?: number;
   };
@@ -31,7 +38,9 @@ async function call(env: Env, client: Client | undefined, request: object) {
     const usage = reply.usageMetadata ?? {};
     return {
       text: reply.text ?? "",
-      inputTokens: usage.promptTokenCount ?? 0,
+      // Araçların getirdiği içerik de giriş sayılır; bütçe eksik hesaplanmasın.
+      inputTokens: (usage.promptTokenCount ?? 0) + (usage.toolUsePromptTokenCount ?? 0),
+      grounding: reply.candidates?.[0]?.groundingMetadata,
       // Düşünme token'ları da çıktı fiyatından faturalanır.
       outputTokens: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),
     };
@@ -112,4 +121,25 @@ export async function geminiTranscribe(env: Env, audioPath: string, client?: Cli
     config: { responseMimeType: "application/json", maxOutputTokens: GEMINI_MAX_OUTPUT },
   });
   return { ...reply, segments: () => audioSegments.parse(JSON.parse(reply.text)) };
+}
+
+/** Soruyu Google aramasıyla yanıtlar. */
+export async function geminiSearch(env: Env, system: string, question: string, client?: Client) {
+  const reply = await call(env, client, {
+    contents: [{ role: "user", parts: [{ text: question }] }],
+    config: {
+      systemInstruction: system,
+      tools: [{ googleSearch: {} }],
+      maxOutputTokens: GEMINI_MAX_OUTPUT,
+    },
+  });
+  const sources = (reply.grounding?.groundingChunks ?? []).flatMap(({ web }) =>
+    web?.uri && /^https?:\/\//.test(web.uri) ? [{ title: web.title ?? web.uri, url: web.uri }] : [],
+  );
+  return {
+    ...reply,
+    sources,
+    searches: reply.grounding?.webSearchQueries?.length ?? 0,
+    suggestionsHtml: reply.grounding?.searchEntryPoint?.renderedContent ?? "",
+  };
 }

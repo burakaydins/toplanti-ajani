@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { db } from "@/db";
 import { llmUsage } from "@/db/schema";
-import { groqAudioSeconds, groqTokensLastDay, monthSpendUsd } from "@/lib/ai/budget";
+import { groqAudioSeconds, groqTokensLastDay, monthSearches, monthSpendUsd } from "@/lib/ai/budget";
 import { pickProvider } from "@/lib/ai/router";
 import { requireUserId } from "@/lib/auth";
 import { env } from "@/lib/env";
@@ -47,12 +47,13 @@ export default async function SettingsPage({
 }) {
   await requireUserId();
   const { hata, kaydedildi } = await searchParams;
-  const [current, spend, average, tokens, audio] = await Promise.all([
+  const [current, spend, average, tokens, audio, searches] = await Promise.all([
     getSettings(),
     monthSpendUsd(),
     averageCost(),
     groqTokensLastDay(),
     groqAudioSeconds(86_400),
+    monthSearches(),
   ]);
   const budget = env().MONTHLY_BUDGET_USD;
   const active = await pickProvider({ inputTokens: 20_000, outputTokens: 4000 }).catch(
@@ -112,6 +113,7 @@ export default async function SettingsPage({
         <p>
           Bu ay: {spend.toFixed(2)} $ / {budget} $
         </p>
+        <p>Bu ay web araması: {searches.toLocaleString("tr-TR")}</p>
         {average > 0 && (
           <p>Tahmini kalan toplantı: {Math.floor(Math.max(0, budget - spend) / average)}</p>
         )}

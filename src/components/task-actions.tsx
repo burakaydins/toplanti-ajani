@@ -10,33 +10,43 @@ import type { Draft } from "@/lib/tasks/types";
 export function TaskActions({
   id,
   type,
+  instruction,
   draft,
 }: {
   id: string;
   type: string;
+  instruction: string;
   draft: Draft | null;
 }) {
   const router = useRouter();
   const email = type === "email_draft";
+  const research = type === "research";
+  const [question, setQuestion] = useState(
+    draft?.kind === "research" ? draft.question : instruction.slice(0, 500),
+  );
   const [to, setTo] = useState(draft?.kind === "email" ? draft.to.join(", ") : "");
   const [title, setTitle] = useState(
-    draft?.kind === "email" ? draft.subject : (draft?.title ?? ""),
+    draft?.kind === "email" ? draft.subject : draft?.kind === "document" ? draft.title : "",
   );
-  const [text, setText] = useState(draft?.kind === "email" ? draft.body : (draft?.markdown ?? ""));
+  const [text, setText] = useState(
+    draft?.kind === "email" ? draft.body : draft?.kind === "document" ? draft.markdown : "",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function send(action: "approve" | "reject") {
     setBusy(true);
     setError("");
-    const next = email
-      ? {
-          kind: "email",
-          to: to.split(/[,;\s]+/).filter(Boolean),
-          subject: title,
-          body: text,
-        }
-      : { kind: "document", title, markdown: text };
+    const next = research
+      ? { kind: "research", question }
+      : email
+        ? {
+            kind: "email",
+            to: to.split(/[,;\s]+/).filter(Boolean),
+            subject: title,
+            body: text,
+          }
+        : { kind: "document", title, markdown: text };
     const response = await fetch(`/api/tasks/${id}/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -52,28 +62,46 @@ export function TaskActions({
 
   return (
     <div className="space-y-2">
-      {email && (
+      {research ? (
         <div className="space-y-1">
-          <Label htmlFor={`to-${id}`}>Alıcılar (virgülle ayır)</Label>
-          <Input id={`to-${id}`} value={to} onChange={(e) => setTo(e.target.value)} />
+          <Label htmlFor={`question-${id}`}>Aranacak soru</Label>
+          <Textarea
+            id={`question-${id}`}
+            rows={3}
+            maxLength={500}
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+          />
+          <p className="text-muted-foreground text-sm">
+            Google&apos;a yalnızca bu soru gönderilir.
+          </p>
         </div>
+      ) : (
+        <>
+          {email && (
+            <div className="space-y-1">
+              <Label htmlFor={`to-${id}`}>Alıcılar (virgülle ayır)</Label>
+              <Input id={`to-${id}`} value={to} onChange={(e) => setTo(e.target.value)} />
+            </div>
+          )}
+          <div className="space-y-1">
+            <Label htmlFor={`title-${id}`}>{email ? "Konu" : "Başlık"}</Label>
+            <Input id={`title-${id}`} value={title} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`text-${id}`}>{email ? "Metin" : "İçerik (Markdown)"}</Label>
+            <Textarea
+              id={`text-${id}`}
+              rows={8}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+          </div>
+        </>
       )}
-      <div className="space-y-1">
-        <Label htmlFor={`title-${id}`}>{email ? "Konu" : "Başlık"}</Label>
-        <Input id={`title-${id}`} value={title} onChange={(e) => setTitle(e.target.value)} />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor={`text-${id}`}>{email ? "Metin" : "İçerik (Markdown)"}</Label>
-        <Textarea
-          id={`text-${id}`}
-          rows={8}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-      </div>
       <div className="flex gap-2">
         <Button disabled={busy} onClick={() => send("approve")}>
-          {email ? "Onayla ve gönder" : "Onayla"}
+          {email ? "Onayla ve gönder" : research ? "Onayla ve araştır" : "Onayla"}
         </Button>
         <Button variant="outline" disabled={busy} onClick={() => send("reject")}>
           Reddet

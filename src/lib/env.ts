@@ -29,6 +29,8 @@ const schema = z.object({
   GEMINI_MODEL: text,
   GEMINI_PRICE_INPUT_PER_1M: num,
   GEMINI_PRICE_OUTPUT_PER_1M: num,
+  GEMINI_SEARCH_PRICE_PER_1000: num,
+  GEMINI_SEARCH_FREE_PER_MONTH: z.coerce.number().int().nonnegative().default(0),
   GROQ_API_KEY: text,
   GROQ_LLM_MODEL: z.string().default("openai/gpt-oss-120b"),
   SMTP_HOST: text,

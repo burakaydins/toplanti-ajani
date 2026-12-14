@@ -45,5 +45,25 @@ await db.insert(agentTasks).values([
     confidence: "inferred",
   },
 ]);
+await db.insert(agentTasks).values({
+  meetingId,
+  type: "research",
+  title: "Bitmiş araştırma",
+  instruction: "Uydurma araçların fiyatlarını araştır.",
+  status: "done",
+  result: {
+    kind: "research",
+    text: "Uydurma bulgu: A aracı aylık 10 $, B aracı 12 $.",
+    sources: [{ title: "ornek.test", url: "https://ornek.test" }],
+    suggestionsHtml: '<a href="https://ornek.test/ara">uydurma arama önerisi</a>',
+  },
+});
+await db.insert(meetings).values({
+  userId: user.id,
+  source: "upload",
+  title: "Uydurma başarısız kayıt",
+  status: "failed",
+  error: "Ses bulunamadı: kayıt sessiz",
+});
 console.log("hazır");
 process.exit(0);

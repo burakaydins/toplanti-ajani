@@ -1,10 +1,11 @@
 import { clock } from "@/components/notes";
+import { ResearchView } from "@/components/research-view";
 import { TaskActions } from "@/components/task-actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TaskStatus } from "@/db/schema";
 import type { MeetingDetail } from "@/lib/detail";
-import type { Draft } from "@/lib/tasks/types";
+import type { Draft, ResearchResult } from "@/lib/tasks/types";
 
 const STATUS: Record<TaskStatus, string> = {
   pending_approval: "Onay bekliyor",
@@ -16,7 +17,7 @@ const STATUS: Record<TaskStatus, string> = {
 };
 
 export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
-  const supported = task.type === "email_draft" || task.type === "document";
+  const supported = ["email_draft", "document", "research"].includes(task.type);
   const open = task.status === "pending_approval" || task.status === "failed";
   return (
     <Card className="[--card-spacing:--spacing(5)]">
@@ -41,8 +42,16 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
           </a>
         )}
         {task.status === "done" && task.type === "email_draft" && <p>E-posta gönderildi.</p>}
+        {task.status === "done" && task.type === "research" && (
+          <ResearchView result={task.result as ResearchResult | null} />
+        )}
         {open && supported && (
-          <TaskActions id={task.id} type={task.type} draft={task.draft as Draft | null} />
+          <TaskActions
+            id={task.id}
+            type={task.type}
+            instruction={task.instruction}
+            draft={task.draft as Draft | null}
+          />
         )}
         {open && !supported && (
           <p className="text-muted-foreground text-sm">

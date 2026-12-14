@@ -23,3 +23,9 @@ Konuşma dağılımı yalnız konuşmacı bilgisi varsa gösterilir; Groq Whispe
 ## Ayarlar
 Bot adı, saklama süresi (varsayılan 90 gün, sonra toplantı ve dosyaları silinir), analiz
 sağlayıcısı, bu ayki harcama ve bağlantı testi.
+
+## Araştırma görevleri
+
+Toplantıdan çıkan araştırma görevinde aranacak soruyu düzeltip **Onayla ve araştır**'a basın. Google'a yalnızca bu soru
+gider. Sonuç, kaynaklarıyla görev kartında görünür; toplantıyla birlikte (en geç iki yılda) silinir. Gemini gerekir.
+`.env` dosyasına `GEMINI_SEARCH_PRICE_PER_1000` ve `GEMINI_SEARCH_FREE_PER_MONTH` değerlerini Gemini fiyat sayfasından yazın.

@@ -1,9 +1,21 @@
 import { z, type ZodType } from "zod";
 import { env } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
-import { groqAudioSeconds, groqTokensLastDay, monthSpendUsd, recordUsage } from "./budget";
+import {
+  groqAudioSeconds,
+  groqTokensLastDay,
+  monthSearches,
+  monthSpendUsd,
+  recordUsage,
+} from "./budget";
 import { BillingError, QuotaError } from "./errors";
-import { createGemini, GEMINI_MAX_OUTPUT, geminiCost, geminiTranscribe } from "./gemini";
+import {
+  createGemini,
+  GEMINI_MAX_OUTPUT,
+  geminiCost,
+  geminiSearch,
+  geminiTranscribe,
+} from "./gemini";
 import { createGroq, groqTranscribe } from "./groq";
 import { RateLimiter } from "./rate-limit";
 import {
@@ -171,4 +183,51 @@ export async function getTranscriptionProvider(
 
   await assertGroqAudio();
   return { name: "groq", transcribe: viaGroq };
+}
+
+/** Tek araştırmada en çok bu kadar arama yapılacağını varsayar; yalnız bütçe tahmini için. */
+const SEARCH_ESTIMATE = 10;
+
+/** Web aramalı yanıt. Yedek sağlayıcının araması olmadığı için yalnız Gemini ile çalışır. */
+export function runSearch(o: { meetingId: string; system: string; question: string }) {
+  return withBudgetLock(async () => {
+    const e = env();
+    if ((await getSettings()).llmMode === "free") {
+      throw new Error("Araştırma için Ayarlar'da analiz sağlayıcısı Gemini olmalı.");
+    }
+    const price = e.GEMINI_SEARCH_PRICE_PER_1000;
+    if (price === undefined) {
+      throw new Error(".env dosyasında GEMINI_SEARCH_PRICE_PER_1000 tanımlı değil.");
+    }
+    const before = await monthSearches();
+    const searchCost = (count: number) => {
+      const paid = (total: number) => Math.max(0, total - e.GEMINI_SEARCH_FREE_PER_MONTH);
+      return ((paid(before + count) - paid(before)) * price) / 1000;
+    };
+    const inputTokens = estimateTokens(o.system + o.question);
+    const blocked = await geminiBlock({ inputTokens, outputTokens: GEMINI_MAX_OUTPUT });
+    const worst = geminiCost(e, inputTokens, GEMINI_MAX_OUTPUT) + searchCost(SEARCH_ESTIMATE);
+    if (blocked === "no_price") throw new Error("Gemini fiyatları .env'de tanımlı değil.");
+    if (blocked === "no_credit") throw new Error("Gemini kredisi kullanılamıyor.");
+    if (blocked || (await monthSpendUsd()) + worst > e.MONTHLY_BUDGET_USD) {
+      throw new Error("Aylık bütçe doldu; araştırma yapılmadı.");
+    }
+    try {
+      const reply = await geminiSearch(e, o.system, o.question);
+      await recordUsage({
+        meetingId: o.meetingId,
+        provider: "gemini",
+        model: e.GEMINI_MODEL!,
+        kind: "task",
+        inputTokens: reply.inputTokens,
+        outputTokens: reply.outputTokens,
+        searches: reply.searches,
+        costUsd: geminiCost(e, reply.inputTokens, reply.outputTokens) + searchCost(reply.searches),
+      });
+      return reply;
+    } catch (error) {
+      if (error instanceof BillingError) noCreditUntil = Date.now() + 3600_000;
+      throw error;
+    }
+  });
 }

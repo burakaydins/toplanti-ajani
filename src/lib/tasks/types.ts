@@ -13,11 +13,23 @@ export const DraftSchema = z.discriminatedUnion("kind", [
     title: z.string().trim().min(1, "Başlık boş"),
     markdown: z.string().trim().min(1, "İçerik boş"),
   }),
+  z.object({
+    kind: z.literal("research"),
+    question: z.string().trim().min(1, "Soru boş").max(500, "Soru en çok 500 karakter olabilir"),
+  }),
 ]);
 export type Draft = z.infer<typeof DraftSchema>;
 
+export type ResearchResult = {
+  kind: "research";
+  text: string;
+  sources: { title: string; url: string }[];
+  suggestionsHtml: string;
+};
 export type Result =
-  { kind: "email"; messageId: string; sentAt: string } | { kind: "document"; filename: string };
+  | { kind: "email"; messageId: string; sentAt: string }
+  | { kind: "document"; filename: string }
+  | ResearchResult;
 
 export type Task = typeof agentTasks.$inferSelect;
 export type Meeting = typeof meetings.$inferSelect;

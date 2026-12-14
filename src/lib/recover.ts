@@ -22,7 +22,8 @@ export async function sweepStuck(orphanRunning = false): Promise<void> {
     "Gönderim yarıda kaldı. E-posta gitmiş olabilir: yeniden onaylamadan önce Gönderilmiş klasörünü kontrol et.";
   const orphan = orphanRunning ? sql`t.status = 'running'` : sql`false`;
   await db.execute(sql`
-    update agent_tasks t set status = 'failed', error = ${interrupted}, updated_at = now()
+    update agent_tasks t set status = 'failed', updated_at = now(),
+      error = case when t.type = 'email_draft' then ${interrupted} else 'İş yarıda kaldı. Yeniden onaylayabilirsin.' end
     where ${orphan}
        or (t.status in ('approved', 'running') and t.updated_at < ${GRACE}
            and not ${liveJob("taskId", sql`t.id`)})`);

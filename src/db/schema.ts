@@ -95,6 +95,7 @@ export const llmUsage = pgTable("llm_usage", {
   inputTokens: integer("input_tokens").notNull().default(0),
   outputTokens: integer("output_tokens").notNull().default(0),
   audioSeconds: integer("audio_seconds").notNull().default(0),
+  searches: integer("searches").notNull().default(0),
   costUsd: numeric("cost_usd", { precision: 10, scale: 6, mode: "number" }).notNull().default(0),
   createdAt: time("created_at").notNull().defaultNow(),
 });
