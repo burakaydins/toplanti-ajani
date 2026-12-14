@@ -38,3 +38,15 @@ Art arda 10 yanlış şifre denemesinden sonra giriş 15 dakika kapanır.
 
 `.env` dosyasında `ZOOM_DIR` Zoom'un kayıt klasörünü gösterirse, izleme başladıktan sonra oluşan yeni kayıtlar birkaç
 dakika içinde uygulamaya alınır. Eski kayıtlar alınmaz. Zoom'da kaydı başlatmak size kalır.
+
+## Mac'te ses kaydı
+
+Toplantıyı başkası açtıysa ve Zoom kayıt izniniz yoksa, **katılımcılardan onay aldıktan sonra**:
+
+```bash
+./kayit.sh
+```
+
+Bitirmek için Enter'a basın (Ctrl+C kaydı bozar). Ses `ZOOM_DIR` altındaki `Mac kayitlari` klasörüne yazılır ve
+kendiliğinden alınır. Aynı anda oluşan Zoom kaydı atlanır. macOS 15 ya da üstü, Xcode komut satırı araçları ve ffmpeg
+gerekir; ilk çalıştırmada ekran ve ses kaydı ile mikrofon izni istenir.
