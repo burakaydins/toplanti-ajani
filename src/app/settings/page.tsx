@@ -56,6 +56,8 @@ export default async function SettingsPage({
     monthSearches(),
   ]);
   const budget = env().MONTHLY_BUDGET_USD;
+  // Groq seçenekleri yalnız anahtarı olan kurulumda görünür.
+  const groq = Boolean(env().GROQ_API_KEY);
   const active = await pickProvider({ inputTokens: 20_000, outputTokens: 4000 }).catch(
     (error: Error) => error.message,
   );
@@ -114,8 +116,12 @@ export default async function SettingsPage({
             ...(average > 0
               ? [["Tahmini kalan toplantı", Math.floor(Math.max(0, budget - spend) / average)]]
               : []),
-            ["Groq token (24 saat)", `${tokens.toLocaleString("tr-TR")} / 200.000`],
-            ["Groq ses (24 saat)", `${Math.round(audio / 60)} / 480 dk`],
+            ...(groq
+              ? [
+                  ["Groq token (24 saat)", `${tokens.toLocaleString("tr-TR")} / 200.000`],
+                  ["Groq ses (24 saat)", `${Math.round(audio / 60)} / 480 dk`],
+                ]
+              : []),
           ].map(([label, value]) => (
             <div key={label} className="border-border flex justify-between gap-3 border-b pb-1">
               <dt className="text-muted-foreground">{label}</dt>
@@ -146,13 +152,17 @@ export default async function SettingsPage({
             required
           />
         </div>
-        <div className="space-y-1">
-          <Label htmlFor="llmMode">Analizi kim yapsın?</Label>
-          <select id="llmMode" name="llmMode" defaultValue={current.llmMode} className="field">
-            <option value="gemini">Gemini (aylık kredi)</option>
-            <option value="free">Groq (ücretsiz)</option>
-          </select>
-        </div>
+        {groq ? (
+          <div className="space-y-1">
+            <Label htmlFor="llmMode">Analizi kim yapsın?</Label>
+            <select id="llmMode" name="llmMode" defaultValue={current.llmMode} className="field">
+              <option value="gemini">Gemini (aylık kredi)</option>
+              <option value="free">Groq (ücretsiz)</option>
+            </select>
+          </div>
+        ) : (
+          <input type="hidden" name="llmMode" value="gemini" />
+        )}
         <Button type="submit">Kaydet</Button>
       </form>
       <section className="panel stripe tone-info space-y-1">
@@ -161,8 +171,10 @@ export default async function SettingsPage({
           Ses dosyaları ve veritabanı bu bilgisayarda kalır. Yazıya dökmek için ses,{" "}
           {env().TRANSCRIPTION_MODE === "gemini" ? "Google (Gemini)" : "Groq"} sunucularına; analiz
           için transkript metni{" "}
-          {current.llmMode === "free" ? "Groq" : "Google (Gemini), bütçe dolunca Groq"} sunucularına
-          gönderilir.
+          {current.llmMode === "free"
+            ? "Groq"
+            : `Google (Gemini)${groq ? ", bütçe dolunca Groq" : ""}`}{" "}
+          sunucularına gönderilir.
         </p>
       </section>
     </main>

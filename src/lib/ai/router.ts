@@ -58,7 +58,8 @@ export async function pickProvider(est: Estimate): Promise<Picked> {
   if ((await getSettings()).llmMode === "free") return { provider: createGroq(e) };
   const blocked = await geminiBlock(est);
   if (!blocked) return { provider: createGemini(e) };
-  if (e.FALLBACK_MODE === "free") return { provider: createGroq(e), fallbackReason: blocked };
+  if (e.FALLBACK_MODE === "free" && e.GROQ_API_KEY)
+    return { provider: createGroq(e), fallbackReason: blocked };
   const messages: Record<Reason, string> = {
     budget: "Aylık bütçe doldu",
     no_price: "Gemini fiyatları .env'de tanımlı değil",

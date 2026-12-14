@@ -1,5 +1,9 @@
 # Kurulum
 
+**Kısa yol:** Docker çalışıyorsa proje klasöründe `./kur.sh` yeter; aşağıdaki 2, 3 ve 7. adımları
+senin yerine yapar. E-posta (5) ve kayıt klasörü (6) için sonradan `.env`'i düzenleyip
+`docker compose up -d` çalıştır.
+
 ## 1. Docker
 macOS'ta Docker Desktop ya da daha hafif olan Colima:
 ```bash
@@ -36,18 +40,14 @@ Google tarafından ürün geliştirmek için kullanılabiliyor.
 
 Ayrıca `GEMINI_MODEL` (güncel model listesinden hızlı/ucuz bir model) ile
 `GEMINI_PRICE_INPUT_PER_1M` ve `GEMINI_PRICE_OUTPUT_PER_1M` (fiyat sayfasından, dolar) doldur.
-Fiyatlar boşsa bütçe hesaplanamayacağı için Gemini kullanılmaz, Groq'a geçilir.
+Fiyatlar boşsa bütçe hesaplanamayacağı için Gemini kullanılmaz; analiz bekler.
 
 Araştırma görevleri için `GEMINI_SEARCH_PRICE_PER_1000` ve `GEMINI_SEARCH_FREE_PER_MONTH` değerlerini de
 fiyat sayfasından yaz.
 
-## 4. Groq anahtarı
-console.groq.com üzerinden ücretsiz bir anahtar al: `GROQ_API_KEY`. Varsayılan ayarda yazıya dökme ve
-yedek analiz bunu kullanır.
-
-- Yalnız Gemini ile çalışmak için `TRANSCRIPTION_MODE=gemini`; bu durumda Groq anahtarı olmadan yedek
-  mod çalışmaz.
-- Gemini kurmadan yalnız Groq ile çalışmak için `LLM_MODE=free`.
+## 4. Groq (isteğe bağlı)
+Uygulama yalnız Gemini ile çalışır; bu adım gerekmez ve `kur.sh` sormaz. İstersen console.groq.com'dan
+alınan `GROQ_API_KEY` ile `FALLBACK_MODE=free` (bütçe dolunca Groq) ya da `LLM_MODE=free` kullanabilirsin.
 
 ## 5. E-posta (isteğe bağlı)
 Gmail için uygulama şifresi oluştur: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`,

@@ -57,6 +57,14 @@ test("yedek de gemini ise bütçe yine delinmez", async () => {
   await expect(pickProvider({ inputTokens: 1000, outputTokens: 0 })).rejects.toThrow(QuotaError);
 });
 
+test("Groq anahtarı yoksa bütçe dolunca yedeğe geçmez, bekler", async () => {
+  setEnv({ FALLBACK_MODE: "free", GROQ_API_KEY: "" });
+  await spend(9);
+  await expect(pickProvider({ inputTokens: 1000, outputTokens: 0 })).rejects.toThrow(
+    "Aylık bütçe doldu",
+  );
+});
+
 test("geçen ayın harcaması Pasifik saatine göre sayılmaz", async () => {
   // 1 Aralık 07:30 UTC, Pasifik saatinde hâlâ 30 Kasım 23:30 PST'dir.
   await spend(5, new Date("2026-12-01T07:30:00Z"));
