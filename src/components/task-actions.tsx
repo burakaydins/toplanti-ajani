@@ -28,6 +28,20 @@ export function TaskActions({
   const [todoTitle, setTodoTitle] = useState(saved?.title ?? taskTitle);
   const [notes, setNotes] = useState(saved?.notes ?? instruction);
   const [due, setDue] = useState(saved?.due ?? "");
+  const calendar = type === "calendar_event";
+  const [event, setEvent] = useState(
+    draft?.kind === "event"
+      ? draft
+      : {
+          kind: "event" as const,
+          title: taskTitle,
+          start: "",
+          durationMin: 60,
+          location: "",
+          description: instruction,
+        },
+  );
+  const edit = (values: Partial<typeof event>) => setEvent((old) => ({ ...old, ...values }));
   const [question, setQuestion] = useState(
     draft?.kind === "research" ? draft.question : instruction.slice(0, 500),
   );
@@ -44,18 +58,20 @@ export function TaskActions({
   async function send(action: "approve" | "reject") {
     setBusy(true);
     setError("");
-    const next = todo
-      ? { kind: "todo", title: todoTitle, notes, due: due || null }
-      : research
-        ? { kind: "research", question }
-        : email
-          ? {
-              kind: "email",
-              to: to.split(/[,;\s]+/).filter(Boolean),
-              subject: title,
-              body: text,
-            }
-          : { kind: "document", title, markdown: text };
+    const next = calendar
+      ? event
+      : todo
+        ? { kind: "todo", title: todoTitle, notes, due: due || null }
+        : research
+          ? { kind: "research", question }
+          : email
+            ? {
+                kind: "email",
+                to: to.split(/[,;\s]+/).filter(Boolean),
+                subject: title,
+                body: text,
+              }
+            : { kind: "document", title, markdown: text };
     const response = await fetch(`/api/tasks/${id}/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -71,7 +87,57 @@ export function TaskActions({
 
   return (
     <div className="space-y-2">
-      {todo ? (
+      {calendar ? (
+        <>
+          <div className="space-y-1">
+            <Label htmlFor={`event-title-${id}`}>Başlık</Label>
+            <Input
+              id={`event-title-${id}`}
+              value={event.title}
+              onChange={(e) => edit({ title: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <div className="space-y-1">
+              <Label htmlFor={`start-${id}`}>Başlangıç (Türkiye saati)</Label>
+              <Input
+                id={`start-${id}`}
+                type="datetime-local"
+                value={event.start}
+                onChange={(e) => edit({ start: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor={`duration-${id}`}>Süre (dakika)</Label>
+              <Input
+                id={`duration-${id}`}
+                type="number"
+                min={5}
+                max={1440}
+                value={event.durationMin || ""}
+                onChange={(e) => edit({ durationMin: Number(e.target.value) })}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`location-${id}`}>Yer ya da bağlantı (isteğe bağlı)</Label>
+            <Input
+              id={`location-${id}`}
+              value={event.location}
+              onChange={(e) => edit({ location: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`description-${id}`}>Açıklama</Label>
+            <Textarea
+              id={`description-${id}`}
+              rows={3}
+              value={event.description}
+              onChange={(e) => edit({ description: e.target.value })}
+            />
+          </div>
+        </>
+      ) : todo ? (
         <>
           <div className="space-y-1">
             <Label htmlFor={`todo-title-${id}`}>Başlık</Label>
@@ -145,7 +211,9 @@ export function TaskActions({
               ? "Onayla ve araştır"
               : todo
                 ? "Onayla ve listeye ekle"
-                : "Onayla"}
+                : calendar
+                  ? "Onayla ve dosyayı hazırla"
+                  : "Onayla"}
         </Button>
         <Button variant="outline" disabled={busy} onClick={() => send("reject")}>
           Reddet

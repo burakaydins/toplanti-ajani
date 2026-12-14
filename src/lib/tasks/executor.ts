@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { agentTasks, meetings, type TaskType } from "@/db/schema";
+import { calendarTask } from "./calendar";
 import { documentTask } from "./document";
 import { emailDraft } from "./email-draft";
 import { researchTask } from "./research";
@@ -12,6 +13,7 @@ export const executors: Partial<Record<TaskType, TaskExecutor>> = {
   document: documentTask,
   research: researchTask,
   task_create: todoTask,
+  calendar_event: calendarTask,
 };
 
 export async function prepareDrafts(meetingId: string): Promise<void> {

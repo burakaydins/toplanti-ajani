@@ -18,7 +18,6 @@ const STATUS: Record<TaskStatus, string> = {
 };
 
 export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
-  const supported = ["email_draft", "document", "research", "task_create"].includes(task.type);
   const open = task.status === "pending_approval" || task.status === "failed";
   return (
     <Card className="[--card-spacing:--spacing(5)]">
@@ -42,6 +41,11 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
             Dokümanı indir
           </a>
         )}
+        {task.status === "done" && task.type === "calendar_event" && (
+          <a href={`/api/tasks/${task.id}/download`} className="underline">
+            Takvime ekle (.ics)
+          </a>
+        )}
         {task.status === "done" && task.type === "email_draft" && <p>E-posta gönderildi.</p>}
         {task.status === "done" && task.type === "task_create" && (
           <Link href="/todos" className="underline">
@@ -51,7 +55,7 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
         {task.status === "done" && task.type === "research" && (
           <ResearchView result={task.result as ResearchResult | null} />
         )}
-        {open && supported && (
+        {open && (
           <TaskActions
             id={task.id}
             type={task.type}
@@ -59,11 +63,6 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
             instruction={task.instruction}
             draft={task.draft as Draft | null}
           />
-        )}
-        {open && !supported && (
-          <p className="text-muted-foreground text-sm">
-            Bu görev türü Faz 2&apos;de yapılabilecek.
-          </p>
         )}
       </CardContent>
     </Card>

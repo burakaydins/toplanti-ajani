@@ -20,6 +20,18 @@ export const DraftSchema = z.discriminatedUnion("kind", [
     due: z.iso.date("Geçersiz tarih").nullable(),
   }),
   z.object({
+    kind: z.literal("event"),
+    title: z.string().trim().min(1, "Başlık boş"),
+    start: z.iso.datetime({ local: true, error: "Başlangıç tarihi ve saati gerekli" }),
+    durationMin: z
+      .number({ error: "Süre gerekli" })
+      .int("Süre tam sayı olmalı")
+      .min(5, "Süre en az 5 dakika")
+      .max(1440, "Süre en çok 24 saat"),
+    location: z.string().trim(),
+    description: z.string().trim(),
+  }),
+  z.object({
     kind: z.literal("research"),
     question: z.string().trim().min(1, "Soru boş").max(500, "Soru en çok 500 karakter olabilir"),
   }),
@@ -36,6 +48,7 @@ export type Result =
   | { kind: "email"; messageId: string; sentAt: string }
   | { kind: "document"; filename: string }
   | { kind: "todo"; completedAt: string | null }
+  | { kind: "event"; filename: string }
   | ResearchResult;
 
 export type Task = typeof agentTasks.$inferSelect;
