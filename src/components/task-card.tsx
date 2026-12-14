@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { clock } from "@/components/notes";
 import { ResearchView } from "@/components/research-view";
 import { TaskActions } from "@/components/task-actions";
@@ -17,7 +18,7 @@ const STATUS: Record<TaskStatus, string> = {
 };
 
 export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
-  const supported = ["email_draft", "document", "research"].includes(task.type);
+  const supported = ["email_draft", "document", "research", "task_create"].includes(task.type);
   const open = task.status === "pending_approval" || task.status === "failed";
   return (
     <Card className="[--card-spacing:--spacing(5)]">
@@ -42,6 +43,11 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
           </a>
         )}
         {task.status === "done" && task.type === "email_draft" && <p>E-posta gönderildi.</p>}
+        {task.status === "done" && task.type === "task_create" && (
+          <Link href="/todos" className="underline">
+            Yapılacaklar listesine eklendi
+          </Link>
+        )}
         {task.status === "done" && task.type === "research" && (
           <ResearchView result={task.result as ResearchResult | null} />
         )}
@@ -49,6 +55,7 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
           <TaskActions
             id={task.id}
             type={task.type}
+            title={task.title}
             instruction={task.instruction}
             draft={task.draft as Draft | null}
           />

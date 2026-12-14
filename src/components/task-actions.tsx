@@ -10,17 +10,24 @@ import type { Draft } from "@/lib/tasks/types";
 export function TaskActions({
   id,
   type,
+  title: taskTitle,
   instruction,
   draft,
 }: {
   id: string;
   type: string;
+  title: string;
   instruction: string;
   draft: Draft | null;
 }) {
   const router = useRouter();
   const email = type === "email_draft";
   const research = type === "research";
+  const todo = type === "task_create";
+  const saved = draft?.kind === "todo" ? draft : null;
+  const [todoTitle, setTodoTitle] = useState(saved?.title ?? taskTitle);
+  const [notes, setNotes] = useState(saved?.notes ?? instruction);
+  const [due, setDue] = useState(saved?.due ?? "");
   const [question, setQuestion] = useState(
     draft?.kind === "research" ? draft.question : instruction.slice(0, 500),
   );
@@ -37,16 +44,18 @@ export function TaskActions({
   async function send(action: "approve" | "reject") {
     setBusy(true);
     setError("");
-    const next = research
-      ? { kind: "research", question }
-      : email
-        ? {
-            kind: "email",
-            to: to.split(/[,;\s]+/).filter(Boolean),
-            subject: title,
-            body: text,
-          }
-        : { kind: "document", title, markdown: text };
+    const next = todo
+      ? { kind: "todo", title: todoTitle, notes, due: due || null }
+      : research
+        ? { kind: "research", question }
+        : email
+          ? {
+              kind: "email",
+              to: to.split(/[,;\s]+/).filter(Boolean),
+              subject: title,
+              body: text,
+            }
+          : { kind: "document", title, markdown: text };
     const response = await fetch(`/api/tasks/${id}/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -62,7 +71,36 @@ export function TaskActions({
 
   return (
     <div className="space-y-2">
-      {research ? (
+      {todo ? (
+        <>
+          <div className="space-y-1">
+            <Label htmlFor={`todo-title-${id}`}>Başlık</Label>
+            <Input
+              id={`todo-title-${id}`}
+              value={todoTitle}
+              onChange={(e) => setTodoTitle(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`todo-notes-${id}`}>Açıklama</Label>
+            <Textarea
+              id={`todo-notes-${id}`}
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`due-${id}`}>Son tarih (isteğe bağlı)</Label>
+            <Input
+              id={`due-${id}`}
+              type="date"
+              value={due}
+              onChange={(e) => setDue(e.target.value)}
+            />
+          </div>
+        </>
+      ) : research ? (
         <div className="space-y-1">
           <Label htmlFor={`question-${id}`}>Aranacak soru</Label>
           <Textarea
@@ -101,7 +139,13 @@ export function TaskActions({
       )}
       <div className="flex gap-2">
         <Button disabled={busy} onClick={() => send("approve")}>
-          {email ? "Onayla ve gönder" : research ? "Onayla ve araştır" : "Onayla"}
+          {email
+            ? "Onayla ve gönder"
+            : research
+              ? "Onayla ve araştır"
+              : todo
+                ? "Onayla ve listeye ekle"
+                : "Onayla"}
         </Button>
         <Button variant="outline" disabled={busy} onClick={() => send("reject")}>
           Reddet

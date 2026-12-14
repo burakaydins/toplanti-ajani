@@ -4,12 +4,14 @@ import { agentTasks, meetings, type TaskType } from "@/db/schema";
 import { documentTask } from "./document";
 import { emailDraft } from "./email-draft";
 import { researchTask } from "./research";
+import { todoTask } from "./todo";
 import type { TaskExecutor } from "./types";
 
 export const executors: Partial<Record<TaskType, TaskExecutor>> = {
   email_draft: emailDraft,
   document: documentTask,
   research: researchTask,
+  task_create: todoTask,
 };
 
 export async function prepareDrafts(meetingId: string): Promise<void> {

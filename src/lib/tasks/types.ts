@@ -14,6 +14,12 @@ export const DraftSchema = z.discriminatedUnion("kind", [
     markdown: z.string().trim().min(1, "İçerik boş"),
   }),
   z.object({
+    kind: z.literal("todo"),
+    title: z.string().trim().min(1, "Başlık boş"),
+    notes: z.string().trim(),
+    due: z.iso.date("Geçersiz tarih").nullable(),
+  }),
+  z.object({
     kind: z.literal("research"),
     question: z.string().trim().min(1, "Soru boş").max(500, "Soru en çok 500 karakter olabilir"),
   }),
@@ -29,6 +35,7 @@ export type ResearchResult = {
 export type Result =
   | { kind: "email"; messageId: string; sentAt: string }
   | { kind: "document"; filename: string }
+  | { kind: "todo"; completedAt: string | null }
   | ResearchResult;
 
 export type Task = typeof agentTasks.$inferSelect;

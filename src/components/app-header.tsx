@@ -12,6 +12,9 @@ export function AppHeader() {
         <Link href="/meetings" className="hover:bg-muted rounded-lg px-3 py-2">
           Toplantılar
         </Link>
+        <Link href="/todos" className="hover:bg-muted rounded-lg px-3 py-2">
+          Yapılacaklar
+        </Link>
         <Link href="/settings" className="hover:bg-muted rounded-lg px-3 py-2">
           Ayarlar
         </Link>
