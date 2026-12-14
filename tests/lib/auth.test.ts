@@ -35,3 +35,12 @@ test("hiç kullanıcı yokken .env eksikse açık hata verir", async () => {
   resetEnvCache();
   await expect(ensureAdmin()).rejects.toThrow("ADMIN_EMAIL");
 });
+
+test("on yanlış denemeden sonra doğru şifre de 15 dakika reddedilir", async () => {
+  await ensureAdmin();
+  const now = Date.now();
+  for (let i = 0; i < 10; i++) await verifyCredentials("admin@localhost.test", "yanlis", now);
+  expect(await verifyCredentials("admin@localhost.test", "dogru-sifre", now)).toBeNull();
+  const later = now + 15 * 60_000 + 1;
+  expect(await verifyCredentials("admin@localhost.test", "dogru-sifre", later)).not.toBeNull();
+});

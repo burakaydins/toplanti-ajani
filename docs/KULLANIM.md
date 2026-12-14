@@ -32,3 +32,4 @@ gider. Sonuç, kaynaklarıyla görev kartında görünür; toplantıyla birlikte
 
 Başarısız olan bir toplantıyı detay sayfasındaki **Tekrar dene** düğmesiyle yeniden işleyebilirsiniz.
 
+Art arda 10 yanlış şifre denemesinden sonra giriş 15 dakika kapanır.
