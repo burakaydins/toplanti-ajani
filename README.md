@@ -3,7 +3,7 @@
 Toplantı kaydını yükle; özetini, kararlarını ve yapılacaklarını çıkarsın. Toplantıda **"Asistan, bunu
 e-posta olarak hazırla"** dediğin işleri de taslak olarak getirsin. Hiçbiri **sen onaylamadan** yapılmaz.
 
-![Toplantı sayfası: özet ve onay bekleyen e-posta görevi (uydurma veri)](docs/ekran/onay.jpg)
+![Toplantı sayfası: özet ve onay bekleyen e-posta görevi (uydurma veri)](docs/ekran/onay.png)
 
 Uygulama kendi bilgisayarında çalışır ve kayıtların orada durur. Yazıya dökme ve analiz için **ses ve
 metin Google Gemini'ye gönderilir.**
