@@ -15,6 +15,7 @@ export function AppHeader() {
         <NavLinks />
         <form action={logout}>
           <Button
+            type="submit"
             variant="ghost"
             className="text-muted-foreground rounded-full px-2 text-sm sm:px-3 sm:text-base"
           >

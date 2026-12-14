@@ -5,6 +5,7 @@ import { meetingTone, StatusBadge } from "@/components/status-badge";
 import { UploadForm } from "@/components/upload-form";
 import { requireUserId } from "@/lib/auth";
 import { listMeetings } from "@/lib/meetings";
+import { shortDate } from "@/lib/format";
 
 export default async function Meetings() {
   const meetings = await listMeetings(await requireUserId());
@@ -29,7 +30,7 @@ export default async function Meetings() {
               >
                 <span className="font-semibold">{m.title}</span>
                 <span className="text-muted-foreground flex items-center gap-3 text-sm">
-                  {m.createdAt.toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}
+                  {shortDate(m.createdAt)}
                   <StatusBadge status={m.status} />
                 </span>
               </Link>
