@@ -56,7 +56,15 @@ export function createGroq(env: Env): LLMProvider {
 }
 
 const transcription = z.object({
-  segments: z.array(z.object({ start: z.number(), end: z.number(), text: z.string() })),
+  segments: z.array(
+    z.object({
+      start: z.number(),
+      end: z.number(),
+      text: z.string(),
+      no_speech_prob: z.number().default(0),
+      avg_logprob: z.number().default(0),
+    }),
+  ),
 });
 
 export async function groqTranscribe(env: Env, audioPath: string): Promise<Segment[]> {
@@ -66,7 +74,11 @@ export async function groqTranscribe(env: Env, audioPath: string): Promise<Segme
   form.set("language", "tr");
   form.set("response_format", "verbose_json");
   const body = transcription.parse(await post(env, "/audio/transcriptions", { body: form }));
-  return body.segments
-    .map((s) => ({ speaker: null, start: s.start, end: s.end, text: s.text.trim() }))
-    .filter((s) => s.text);
+  return (
+    body.segments
+      // Sessiz yerlerde uydurulan cümleler.
+      .filter((s) => !(s.no_speech_prob > 0.6 && s.avg_logprob < -1))
+      .map((s) => ({ speaker: null, start: s.start, end: s.end, text: s.text.trim() }))
+      .filter((s) => s.text)
+  );
 }

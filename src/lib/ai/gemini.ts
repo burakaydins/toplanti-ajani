@@ -2,8 +2,11 @@ import { readFile } from "node:fs/promises";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import type { Env } from "@/lib/env";
-import { QuotaError } from "./errors";
+import { BillingError, QuotaError } from "./errors";
 import type { LLMProvider, LLMRequest } from "./types";
+
+/** Düşünme dahil çıktı tavanı; bütçe tahmini de bunu kullanır. */
+export const GEMINI_MAX_OUTPUT = 16_000;
 
 type Client = { models: { generateContent(req: never): Promise<unknown> } };
 type Reply = {
@@ -33,8 +36,11 @@ async function call(env: Env, client: Client | undefined, request: object) {
       outputTokens: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),
     };
   } catch (error) {
-    if ((error as { status?: number }).status === 429)
+    if ((error as { status?: number }).status === 429) {
+      const { message } = error as Error;
+      if (/credit|billing|prepay/i.test(message)) throw new BillingError(message);
       throw new QuotaError("Gemini kotası dolu", 600);
+    }
     throw error;
   }
 }
@@ -61,17 +67,27 @@ export function createGemini(env: Env, client?: Client): LLMProvider {
         })),
         config: {
           systemInstruction: req.system,
+          maxOutputTokens: GEMINI_MAX_OUTPUT,
           ...(req.schema ? { responseMimeType: "application/json" } : {}),
         },
       }),
   };
 }
 
+// Gemini bazen saniye yerine "01:05" ya da "1:02:00" yazar.
+const seconds = z.union([
+  z.number(),
+  z
+    .string()
+    .regex(/^\d+(:\d{1,2}){0,2}(\.\d+)?$/)
+    .transform((t) => t.split(":").reduce((sum, part) => sum * 60 + Number(part), 0)),
+]);
+
 const audioSegments = z.array(
   z.object({
     speaker: z.string().nullable().default(null),
-    start: z.number(),
-    end: z.number(),
+    start: seconds,
+    end: seconds,
     text: z.string(),
   }),
 );
@@ -90,7 +106,7 @@ export async function geminiTranscribe(env: Env, audioPath: string, client?: Cli
         ],
       },
     ],
-    config: { responseMimeType: "application/json" },
+    config: { responseMimeType: "application/json", maxOutputTokens: GEMINI_MAX_OUTPUT },
   });
   return { ...reply, segments: () => audioSegments.parse(JSON.parse(reply.text)) };
 }

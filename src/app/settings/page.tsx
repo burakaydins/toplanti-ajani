@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { db } from "@/db";
 import { llmUsage } from "@/db/schema";
 import { groqAudioSeconds, groqTokensLastDay, monthSpendUsd } from "@/lib/ai/budget";
+import { pickProvider } from "@/lib/ai/router";
 import { requireUserId } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { getSettings, saveSettings } from "@/lib/settings";
@@ -54,6 +55,14 @@ export default async function SettingsPage({
     groqAudioSeconds(86_400),
   ]);
   const budget = env().MONTHLY_BUDGET_USD;
+  const active = await pickProvider({ inputTokens: 20_000, outputTokens: 4000 }).catch(
+    (error: Error) => error.message,
+  );
+  const REASONS = {
+    budget: "aylık bütçe doldu",
+    no_price: ".env dosyasında Gemini fiyatları eksik",
+    no_credit: "Gemini kredisi kullanılamıyor",
+  };
   return (
     <main className="space-y-6">
       <Link href="/meetings" className="underline">
@@ -99,6 +108,14 @@ export default async function SettingsPage({
       </form>
       <section className="space-y-1">
         <h2 className="font-semibold">Kullanım</h2>
+        <p>
+          Aktif sağlayıcı:{" "}
+          {typeof active === "string"
+            ? `yok (${active})`
+            : `${active.provider.name === "gemini" ? "Gemini" : "Groq"}${
+                active.fallbackReason ? ` (yedek mod: ${REASONS[active.fallbackReason]})` : ""
+              }`}
+        </p>
         <p>
           Bu ay: {spend.toFixed(2)} $ / {budget} $
         </p>

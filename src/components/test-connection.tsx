@@ -2,7 +2,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-const REASONS = { budget: "bütçe doldu", no_price: "Gemini fiyatları .env'de eksik" };
+const REASONS = {
+  budget: "bütçe doldu",
+  no_price: "Gemini fiyatları .env'de eksik",
+  no_credit: "Gemini kredisi kullanılamıyor",
+};
 
 export function TestConnection() {
   const [message, setMessage] = useState("");

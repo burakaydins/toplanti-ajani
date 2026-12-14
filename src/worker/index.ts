@@ -1,5 +1,6 @@
 import { backupDatabase } from "@/lib/backup";
 import { notifyMeetingDone, warnBudgetIfNeeded } from "@/lib/notify";
+import { sweepStuck } from "@/lib/recover";
 import { purgeExpired } from "@/lib/retention";
 import { runMeetingStep } from "@/lib/queue/handlers";
 import { getBoss } from "@/lib/queue/boss";
@@ -34,6 +35,11 @@ for (const [name, cron] of [
   await boss.schedule(name, cron, {}, { tz: "Europe/Istanbul" });
   await boss.send(name, {});
 }
+
+const sweep = (orphanRunning = false) =>
+  sweepStuck(orphanRunning).catch((e) => console.error("takılan iş taraması:", e.message));
+await sweep(true);
+setInterval(sweep, 5 * 60_000);
 
 console.log("worker hazır");
 

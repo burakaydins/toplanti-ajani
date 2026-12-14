@@ -41,6 +41,7 @@ services:
   worker:
     <<: *app
     command: ["npm", "run", "worker"]
+    stop_grace_period: 60s
     pull_policy: never
     depends_on:
       postgres:

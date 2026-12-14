@@ -2,7 +2,11 @@ import { z } from "zod";
 
 const text = z.string().optional();
 const num = z.coerce.number().nonnegative().optional();
-const mode = <const T extends [string, ...string[]]>(name: string, values: T, fallback: T[number]) =>
+const mode = <const T extends [string, ...string[]]>(
+  name: string,
+  values: T,
+  fallback: T[number],
+) =>
   z
     .enum(values, { error: (i) => `${name}=${String(i.input)} Faz 1'de desteklenmiyor` })
     .default(fallback as never);

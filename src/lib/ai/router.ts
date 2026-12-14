@@ -2,8 +2,8 @@ import { z, type ZodType } from "zod";
 import { env } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
 import { groqAudioSeconds, groqTokensLastDay, monthSpendUsd, recordUsage } from "./budget";
-import { QuotaError } from "./errors";
-import { createGemini, geminiCost, geminiTranscribe } from "./gemini";
+import { BillingError, QuotaError } from "./errors";
+import { createGemini, GEMINI_MAX_OUTPUT, geminiCost, geminiTranscribe } from "./gemini";
 import { createGroq, groqTranscribe } from "./groq";
 import { RateLimiter } from "./rate-limit";
 import {
@@ -15,17 +15,29 @@ import {
 } from "./types";
 
 type Estimate = { inputTokens: number; outputTokens: number };
-type Picked = { provider: LLMProvider; fallbackReason?: "budget" | "no_price" };
+type Reason = "budget" | "no_price" | "no_credit";
+type Picked = { provider: LLMProvider; fallbackReason?: Reason };
 
 let limiter = new RateLimiter(8000);
+let noCreditUntil = 0;
 export function resetLimiters() {
   limiter = new RateLimiter(8000);
+  noCreditUntil = 0;
 }
 
-async function geminiBlock(est: Estimate): Promise<"budget" | "no_price" | null> {
+// Aynı anda iki çağrı aynı kalan bütçeyi göremesin: kontrol, çağrı ve kayıt sırayla yapılır.
+let queue: Promise<unknown> = Promise.resolve();
+function withBudgetLock<T>(work: () => Promise<T>): Promise<T> {
+  const next = queue.then(work, work);
+  queue = next.catch(() => {});
+  return next;
+}
+
+async function geminiBlock(est: Estimate): Promise<Reason | null> {
+  if (Date.now() < noCreditUntil) return "no_credit";
   const e = env();
   if (!e.GEMINI_PRICE_INPUT_PER_1M || !e.GEMINI_PRICE_OUTPUT_PER_1M) return "no_price";
-  const cost = geminiCost(e, est.inputTokens, est.outputTokens);
+  const cost = geminiCost(e, est.inputTokens, Math.max(est.outputTokens, GEMINI_MAX_OUTPUT));
   return (await monthSpendUsd()) + cost > e.MONTHLY_BUDGET_USD ? "budget" : null;
 }
 
@@ -35,10 +47,12 @@ export async function pickProvider(est: Estimate): Promise<Picked> {
   const blocked = await geminiBlock(est);
   if (!blocked) return { provider: createGemini(e) };
   if (e.FALLBACK_MODE === "free") return { provider: createGroq(e), fallbackReason: blocked };
-  throw new QuotaError(
-    blocked === "budget" ? "Aylık bütçe doldu" : "Gemini fiyatları .env'de tanımlı değil",
-    6 * 3600,
-  );
+  const messages: Record<Reason, string> = {
+    budget: "Aylık bütçe doldu",
+    no_price: "Gemini fiyatları .env'de tanımlı değil",
+    no_credit: "Gemini kredisi/faturalandırması kullanılamıyor",
+  };
+  throw new QuotaError(messages[blocked], 6 * 3600);
 }
 
 export async function runLLM<T>(o: {
@@ -55,24 +69,32 @@ export async function runLLM<T>(o: {
 
   for (let attempt = 1; ; attempt++) {
     const inputTokens = estimateTokens(system + messages.map((m) => m.content).join(""));
-    const { provider } = await pickProvider({ inputTokens, outputTokens: 4000 });
-    if (provider.name === "groq") {
-      const total = inputTokens + 2000;
-      if ((await groqTokensLastDay()) + total > provider.limits.tokensPerDay!) {
-        throw new QuotaError("Groq günlük token sınırı doldu", 3600);
-      }
-      await limiter.acquire(total);
-    }
-
-    const result = await provider.complete({ system, messages, schema: o.schema });
-    await recordUsage({
-      meetingId: o.meetingId,
-      provider: provider.name,
-      model: provider.model,
-      kind: o.kind,
-      inputTokens: result.inputTokens,
-      outputTokens: result.outputTokens,
-      costUsd: provider.estimateCostUsd(result.inputTokens, result.outputTokens),
+    const call = () =>
+      withBudgetLock(async () => {
+        const { provider } = await pickProvider({ inputTokens, outputTokens: 4000 });
+        if (provider.name === "groq") {
+          const total = inputTokens + 2000;
+          if ((await groqTokensLastDay()) + total > provider.limits.tokensPerDay!) {
+            throw new QuotaError("Groq günlük token sınırı doldu", 3600);
+          }
+          await limiter.acquire(total);
+        }
+        const reply = await provider.complete({ system, messages, schema: o.schema });
+        await recordUsage({
+          meetingId: o.meetingId,
+          provider: provider.name,
+          model: provider.model,
+          kind: o.kind,
+          inputTokens: reply.inputTokens,
+          outputTokens: reply.outputTokens,
+          costUsd: provider.estimateCostUsd(reply.inputTokens, reply.outputTokens),
+        });
+        return reply;
+      });
+    const result = await call().catch((error) => {
+      if (!(error instanceof BillingError)) throw error;
+      noCreditUntil = Date.now() + 3600_000;
+      return call();
     });
     if (!o.schema) return result as LLMResult<T>;
 
@@ -101,39 +123,52 @@ export async function getTranscriptionProvider(
   const seconds = Math.ceil(audioSeconds);
   const row = { meetingId, kind: "transcription" as const, audioSeconds: seconds };
 
-  if (e.TRANSCRIPTION_MODE === "gemini") {
-    // Ses saniyede yaklaşık 32 giriş, konuşma 5 çıkış token'ı tutar.
-    if (!(await geminiBlock({ inputTokens: seconds * 32, outputTokens: seconds * 5 }))) {
-      return {
-        name: "gemini",
-        async transcribe(path) {
-          const reply = await geminiTranscribe(e, path);
-          await recordUsage({
-            ...row,
-            provider: "gemini",
-            model: e.GEMINI_MODEL!,
-            inputTokens: reply.inputTokens,
-            outputTokens: reply.outputTokens,
-            costUsd: geminiCost(e, reply.inputTokens, reply.outputTokens),
-          });
-          return reply.segments();
-        },
-      };
+  const assertGroqAudio = async () => {
+    if ((await groqAudioSeconds(3600)) + seconds > 7200) {
+      throw new QuotaError("Groq saatlik ses sınırı doldu", 3600);
     }
+    if ((await groqAudioSeconds(86_400)) + seconds > 28_800) {
+      throw new QuotaError("Groq günlük ses sınırı doldu", 6 * 3600);
+    }
+  };
+  const viaGroq = async (path: string) => {
+    const segments = await groqTranscribe(e, path);
+    await recordUsage({ ...row, provider: "groq", model: "whisper-large-v3" });
+    return segments;
+  };
+  // Ses saniyede yaklaşık 32 giriş token'ı tutar.
+  const estimate = { inputTokens: seconds * 32, outputTokens: seconds * 5 };
+
+  if (e.TRANSCRIPTION_MODE === "gemini" && !(await geminiBlock(estimate))) {
+    return {
+      name: "gemini",
+      transcribe: (path) =>
+        withBudgetLock(async () => {
+          if (await geminiBlock(estimate)) {
+            await assertGroqAudio();
+            return viaGroq(path);
+          }
+          try {
+            const reply = await geminiTranscribe(e, path);
+            await recordUsage({
+              ...row,
+              provider: "gemini",
+              model: e.GEMINI_MODEL!,
+              inputTokens: reply.inputTokens,
+              outputTokens: reply.outputTokens,
+              costUsd: geminiCost(e, reply.inputTokens, reply.outputTokens),
+            });
+            return reply.segments();
+          } catch (error) {
+            if (!(error instanceof BillingError)) throw error;
+            noCreditUntil = Date.now() + 3600_000;
+            await assertGroqAudio();
+            return viaGroq(path);
+          }
+        }),
+    };
   }
 
-  if ((await groqAudioSeconds(3600)) + seconds > 7200) {
-    throw new QuotaError("Groq saatlik ses sınırı doldu", 3600);
-  }
-  if ((await groqAudioSeconds(86_400)) + seconds > 28_800) {
-    throw new QuotaError("Groq günlük ses sınırı doldu", 6 * 3600);
-  }
-  return {
-    name: "groq",
-    async transcribe(path) {
-      const segments = await groqTranscribe(e, path);
-      await recordUsage({ ...row, provider: "groq", model: "whisper-large-v3" });
-      return segments;
-    },
-  };
+  await assertGroqAudio();
+  return { name: "groq", transcribe: viaGroq };
 }

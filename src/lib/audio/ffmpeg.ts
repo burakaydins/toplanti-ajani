@@ -32,8 +32,20 @@ export const listChunks = async (dir: string) =>
     .sort()
     .map((f) => join(dir, f));
 
+/** Sessiz kayıt gönderilirse model konuşma uydurur; bu yüzden önce ses düzeyine bakılır. */
+async function assertAudible(input: string) {
+  const { stderr } = await run(
+    "ffmpeg",
+    ["-hide_banner", "-nostats", "-i", input, "-vn", "-af", "volumedetect", "-f", "null", "-"],
+    { maxBuffer: 10 * 1024 * 1024 },
+  );
+  const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(stderr)?.[1]);
+  if (peak < -50) throw new AudioError("Ses bulunamadı: kayıt sessiz");
+}
+
 export async function extractAudio(input: string, outDir: string) {
   const durationSec = await probeDuration(input);
+  await assertAudible(input);
   await mkdir(outDir, { recursive: true });
   await run(
     "ffmpeg",
