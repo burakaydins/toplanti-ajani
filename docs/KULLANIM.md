@@ -16,7 +16,8 @@ Konuşma dağılımı yalnız konuşmacı bilgisi varsa gösterilir; Groq Whispe
 
 ## Paylaşmak
 Toplantı sayfasında **Notları indir** bir Markdown dosyası verir, **Kopyala** aynı metni panoya alır. İçinde
-başlık, tarih, özet, kararlar, aksiyonlar, açık sorular ve başlıklar bulunur. Transkript, alıntılar, geri
+başlık, tarih, özet, kararlar, aksiyonlar, açık sorular ve başlıklar bulunur. SMTP ayarlıysa aynı metni
+**Gönder** ile e-posta olarak yollayabilirsiniz; alıcıları yazıp düğmeye basmadan hiçbir şey gitmez. Transkript, alıntılar, geri
 bildirim, konuşma dağılımı ve görevler dahil edilmez. Göndermeden önce metne bir göz at.
 
 ## Görevler
@@ -24,6 +25,10 @@ bildirim, konuşma dağılımı ve görevler dahil edilmez. Göndermeden önce m
 - "Öneri" etiketli görevler açıkça istenmemiş, bağlamdan çıkarılmıştır.
 - Taslağı düzenle. E-postada alıcıları kontrol et. "Onayla ve gönder" demeden hiçbir şey gitmez.
 - Doküman görevleri onaydan sonra Markdown olarak indirilir.
+- Görev kaydı onaylanınca **Yapılacaklar** sayfasına eklenir. Toplantı silinince (saklama süresi dolunca) o
+  toplantının kayıtları da silinir.
+- Takvim görevinde başlangıç saatini kontrol edip onaylayın, sonra **Takvime ekle (.ics)** ile indirdiğiniz dosyayı
+  açın. Davetlileri takvim uygulamanızda eklersiniz.
 
 ## Ayarlar
 Bot adı, saklama süresi (varsayılan 90 gün, sonra toplantı ve dosyaları silinir), analiz

@@ -8,15 +8,16 @@ için **ses ve transkript Google (Gemini) ya da Groq sunucularına gönderilir.*
 - Kayıt (mp4, m4a, mp3, wav) üç yolla gelir: elle yüklersin, Zoom'un kayıt klasöründen kendiliğinden
   alınır ya da Mac'te [`kayit.sh`](kayit.sh) ile toplantı sesini kaydedersin.
 - Özet, başlıklar, kararlar, aksiyon maddeleri, açık sorular ve toplantı geri bildirimi çıkar.
-- Notları Markdown olarak indirir ya da kopyalarsın; transkript, alıntılar, geri bildirim ve görevler
+- Notları Markdown olarak indirir, kopyalar ya da e-postayla gönderirsin; transkript, alıntılar, geri bildirim ve görevler
   bu metne girmez.
 - "Asistan, bunu e-posta olarak hazırla" gibi istekleri görev olarak listeler.
-- Onayladığın görevi yürütür: e-posta gönderir (SMTP ayarı gerekir), Markdown doküman verir ya da
-  web'de araştırıp kaynaklı not çıkarır (Gemini gerekir).
+- Onayladığın görevi yürütür: e-posta gönderir (SMTP ayarı gerekir), Markdown doküman ya da takvime
+  eklenecek `.ics` dosyası verir, uygulamadaki yapılacaklar listesine ekler ya da web'de araştırıp
+  kaynaklı not çıkarır (Gemini gerekir).
 - Aylık harcama sınırı aşılacaksa Gemini'yi kullanmaz; Groq anahtarı varsa ona geçer.
 
-Henüz yok: toplantıya giren bot, canlı mod, yerel model (Ollama / Whisper), görev ve takvim
-entegrasyonları. Sırası [yol haritasında](docs/YOL_HARITASI.md).
+Henüz yok: toplantıya giren bot, canlı mod, yerel model (Ollama / Whisper), dış görev ve takvim
+entegrasyonları (Notion, Google Takvim vb.). Sırası [yol haritasında](docs/YOL_HARITASI.md).
 
 ## Gerekenler
 - Docker (macOS'ta Docker Desktop ya da Colima)

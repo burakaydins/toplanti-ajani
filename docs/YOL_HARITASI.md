@@ -4,7 +4,8 @@ Ayrıntılar [spesifikasyonda](SPEC.md).
 
 ## Hazır
 - Kayıt yükleme, yazıya dökme, notlar ve geri bildirim
-- Onaylı görevler: e-posta, doküman, web araştırması
+- Onaylı görevler: e-posta, doküman, web araştırması, uygulama içi yapılacaklar, takvim dosyası (.ics)
+- Notları indirme, kopyalama ve e-postayla gönderme
 - Aylık bütçe koruması ve Groq yedek modu
 
 ## Sırada
@@ -13,6 +14,6 @@ Ayrıntılar [spesifikasyonda](SPEC.md).
 
 ## Sonra
 - Canlı not görünümü ve botun sohbete yanıt yazması (bota bağlı)
-- Görev aracına kayıt açma (`task_create`)
-- Takvim bağlantısı ve takip toplantısı (`calendar_event`)
-- Toplantıları paylaşma, çok kullanıcılı kullanım
+- Görev kayıtlarını dış araca (Notion, Trello) aktarma
+- Takvim bağlantısı: etkinliği doğrudan takvime yazma
+- Çok kullanıcılı kullanım
