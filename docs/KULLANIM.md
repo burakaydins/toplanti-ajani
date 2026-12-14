@@ -5,7 +5,8 @@ Zoom'da "Bilgisayara kaydet" ile kayıt al (toplantıyı başkası açtıysa izi
 Katılımcılara kaydettiğini söyle.
 
 ## Yüklemek
-Toplantılar sayfasında dosyayı seç, istersen başlık yaz, "Yükle". Videodan yalnız ses saklanır;
+Toplantılar sayfasında istersen önce başlık yaz, sonra **Kayıt yükle** alanına dosyayı bırak ya da tıklayıp seç;
+yükleme hemen başlar. Videodan yalnız ses saklanır;
 asıl dosya sunucudan silinir, Zoom'daki kaydın sende kalır.
 
 ## Notlar
