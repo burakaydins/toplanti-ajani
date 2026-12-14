@@ -1,11 +1,20 @@
+import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { clock, NotesView } from "@/components/notes";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { TaskCard } from "@/components/task-card";
 import { requireUserId } from "@/lib/auth";
 import { getMeetingDetail } from "@/lib/detail";
+import { retryMeeting } from "@/lib/meetings";
+
+async function retry(id: string) {
+  "use server";
+  await retryMeeting(await requireUserId(), id);
+  revalidatePath(`/meetings/${id}`);
+}
 
 export default async function Meeting({ params }: { params: Promise<{ id: string }> }) {
   const detail = await getMeetingDetail(await requireUserId(), (await params).id);
@@ -35,9 +44,14 @@ export default async function Meeting({ params }: { params: Promise<{ id: string
         </p>
       )}
       {meeting.status === "failed" && (
-        <p role="alert" className="text-destructive">
-          {meeting.error}
-        </p>
+        <div className="panel space-y-3">
+          <p role="alert" className="text-destructive">
+            {meeting.error}
+          </p>
+          <form action={retry.bind(null, meeting.id)}>
+            <Button type="submit">Tekrar dene</Button>
+          </form>
+        </div>
       )}
       {notes ? <NotesView notes={notes}>{taskList}</NotesView> : taskList}
       {transcript && (

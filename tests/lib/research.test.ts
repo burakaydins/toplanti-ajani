@@ -1,8 +1,9 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { agentTasks, llmUsage } from "@/db/schema";
+import { agentTasks, llmUsage, meetings, transcripts } from "@/db/schema";
 import { resetLimiters } from "@/lib/ai/router";
+import { retryMeeting } from "@/lib/meetings";
 import { purgeExpired } from "@/lib/retention";
 import { approveTask, runTask } from "@/lib/tasks/approve";
 import { makeMeeting, resetDb } from "../helpers/db";
@@ -106,4 +107,25 @@ test("iki yıldan eski araştırma sonucu silinir", async () => {
   await db.update(agentTasks).set({ updatedAt: old }).where(eq(agentTasks.id, taskId));
   await purgeExpired();
   expect((await task()).result).toBeNull();
+});
+
+test("başarısız toplantı kaldığı adımdan yeniden denenir", async () => {
+  const fail = () =>
+    db.update(meetings).set({ status: "failed" }).where(eq(meetings.id, meetingId));
+  await fail();
+  expect(await retryMeeting(userId, meetingId)).toBe(true);
+  expect(enqueue).toHaveBeenLastCalledWith("transcribe", { meetingId });
+  expect(await retryMeeting(userId, meetingId)).toBe(false);
+
+  await db.insert(transcripts).values({ meetingId, segments: [], provider: "gemini" });
+  await fail();
+  await retryMeeting(userId, meetingId);
+  expect(enqueue).toHaveBeenLastCalledWith("transcribe", { meetingId });
+
+  await db
+    .update(transcripts)
+    .set({ segments: [{ speaker: null, start: 0, end: 1, text: "selam" }] });
+  await fail();
+  await retryMeeting(userId, meetingId);
+  expect(enqueue).toHaveBeenLastCalledWith("analyze", { meetingId });
 });
