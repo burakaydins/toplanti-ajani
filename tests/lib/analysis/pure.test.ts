@@ -25,19 +25,32 @@ test.each([
   "ASİSTAN bak",
   "AI bunu yapsın",
   "bunu AI'ya verelim",
+  "A.I. özet çıkarsın",
   "YAPAY ZEKA araştırsın",
   "yapay zekâya bırakalım",
+  "yapayzekaya soralım",
+  "ajan bunu not alsın",
+  "bota yazdıralım",
+  "ChatGPT'ye hazırlatalım",
+  "Gemini'ye soralım",
   "Robo, hazırla",
 ])("tetikleyici bulunur: %s", (text) => {
-  expect(findTriggers([seg(text)], "Robo")).toEqual([0]);
+  expect(findTriggers([seg(text)], "Robo Asistan")).toEqual([0]);
 });
 
-test.each(["daire kiraladık", "the detail is fine", "asistanlık yaptım", "yapay çiçek", "ai ai"])(
-  "tetiklemez: %s",
-  (text) => {
-    expect(findTriggers([seg(text)], "Robo")).toEqual([]);
-  },
-);
+test.each([
+  "daire kiraladık",
+  "the detail is fine",
+  "asistanlık yaptım",
+  "yapay çiçek",
+  "ai ai",
+  "reklam ajansıyla görüştük",
+  "ajandama yazdım",
+  "botanik bahçesi",
+  "senin gemini gördük",
+])("tetiklemez: %s", (text) => {
+  expect(findTriggers([seg(text)], "Robo Asistan")).toEqual([]);
+});
 
 test("parçalar sınırı aşmaz, segment bölünmez, sıra korunur", () => {
   const segments = Array.from({ length: 50 }, (_, i) => seg(`cümle ${i} ${"x".repeat(60)}`, i));
