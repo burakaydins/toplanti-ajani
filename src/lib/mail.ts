@@ -1,7 +1,10 @@
 import nodemailer from "nodemailer";
 import { env } from "./env";
 
-export const mailConfigured = () => Boolean(env().SMTP_HOST && env().SMTP_FROM);
+export const mailConfigured = () => {
+  const e = env();
+  return Boolean(e.SMTP_HOST && e.SMTP_FROM && (!e.SMTP_USER || e.SMTP_PASS));
+};
 
 export async function sendMail(m: { to: string[]; subject: string; text: string }) {
   const e = env();
