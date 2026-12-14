@@ -6,6 +6,7 @@ x-app: &app
   environment:
     DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-toplanti}@postgres:5432/toplanti
     DATA_DIR: /data
+    AUTH_URL: ${APP_BASE_URL:-http://localhost:3000}
   volumes:
     - appdata:/data
   restart: unless-stopped
