@@ -7,6 +7,7 @@ x-app: &app
     DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-toplanti}@postgres:5432/toplanti
     DATA_DIR: /data
     AUTH_URL: ${APP_BASE_URL:-http://localhost:3000}
+    ZOOM_WATCH_DIR: /zoom
   volumes:
     - appdata:/data
   restart: unless-stopped
@@ -41,6 +42,10 @@ services:
   worker:
     <<: *app
     command: ["npm", "run", "worker"]
+    volumes:
+      - appdata:/data
+      # Zoom kayıt klasörü yalnız okunur.
+      - ${ZOOM_DIR:-./zoom-kayitlari}:/zoom:ro
     stop_grace_period: 60s
     pull_policy: never
     depends_on:

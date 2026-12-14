@@ -15,6 +15,13 @@
       "when": 1797268809588,
       "tag": "0001_acoustic_deadpool",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797271051800,
+      "tag": "0002_striped_gargoyle",
+      "breakpoints": true
     }
   ]
 }

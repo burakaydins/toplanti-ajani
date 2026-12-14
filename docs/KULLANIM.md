@@ -33,3 +33,8 @@ gider. Sonuç, kaynaklarıyla görev kartında görünür; toplantıyla birlikte
 Başarısız olan bir toplantıyı detay sayfasındaki **Tekrar dene** düğmesiyle yeniden işleyebilirsiniz.
 
 Art arda 10 yanlış şifre denemesinden sonra giriş 15 dakika kapanır.
+
+## Kayıtları kendiliğinden alma
+
+`.env` dosyasında `ZOOM_DIR` Zoom'un kayıt klasörünü gösterirse, izleme başladıktan sonra oluşan yeni kayıtlar birkaç
+dakika içinde uygulamaya alınır. Eski kayıtlar alınmaz. Zoom'da kaydı başlatmak size kalır.

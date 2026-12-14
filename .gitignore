@@ -7,3 +7,5 @@ data/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+zoom-kayitlari/
+.bin/

@@ -2,6 +2,8 @@ import { backupDatabase } from "@/lib/backup";
 import { notifyMeetingDone, warnBudgetIfNeeded } from "@/lib/notify";
 import { sweepStuck } from "@/lib/recover";
 import { purgeExpired } from "@/lib/retention";
+import { env } from "@/lib/env";
+import { importRecordings } from "@/lib/recordings";
 import { runMeetingStep } from "@/lib/queue/handlers";
 import { getBoss } from "@/lib/queue/boss";
 import type { JobData, JobName } from "@/lib/queue/names";
@@ -40,6 +42,25 @@ const sweep = (orphanRunning = false) =>
   sweepStuck(orphanRunning).catch((e) => console.error("takılan iş taraması:", e.message));
 await sweep(true);
 setInterval(sweep, 5 * 60_000);
+
+const { ZOOM_WATCH_DIR } = env();
+if (ZOOM_WATCH_DIR) {
+  let scanning = false;
+  const scan = async () => {
+    if (scanning) return;
+    scanning = true;
+    try {
+      const count = await importRecordings(ZOOM_WATCH_DIR);
+      if (count) console.log(`klasörden ${count} kayıt alındı`);
+    } catch (error) {
+      console.error("kayıt klasörü taraması:", (error as Error).message);
+    } finally {
+      scanning = false;
+    }
+  };
+  await scan();
+  setInterval(scan, 60_000);
+}
 
 console.log("worker hazır");
 

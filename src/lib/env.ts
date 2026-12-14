@@ -25,6 +25,7 @@ const schema = z.object({
   FALLBACK_MODE: mode("FALLBACK_MODE", ["gemini", "free"], "free"),
   TRANSCRIPTION_MODE: mode("TRANSCRIPTION_MODE", ["groq", "gemini"], "groq"),
   MONTHLY_BUDGET_USD: z.coerce.number().nonnegative().default(9),
+  ZOOM_WATCH_DIR: text,
   GEMINI_API_KEY: text,
   GEMINI_MODEL: text,
   GEMINI_PRICE_INPUT_PER_1M: num,

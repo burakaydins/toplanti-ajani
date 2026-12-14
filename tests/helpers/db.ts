@@ -6,7 +6,7 @@ import { meetings, users } from "@/db/schema";
 export async function resetDb() {
   await runMigrations();
   await db.execute(
-    sql`truncate users, meetings, transcripts, meeting_notes, agent_tasks, llm_usage, settings cascade`,
+    sql`truncate users, meetings, transcripts, meeting_notes, agent_tasks, llm_usage, settings, imported_files cascade`,
   );
 }
 

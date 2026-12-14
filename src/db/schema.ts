@@ -100,6 +100,12 @@ export const llmUsage = pgTable("llm_usage", {
   createdAt: time("created_at").notNull().defaultNow(),
 });
 
+/** Klasörden alınan kayıtlar; toplantı silinse de aynı dosya yeniden alınmaz. */
+export const importedFiles = pgTable("imported_files", {
+  path: text("path").primaryKey(),
+  createdAt: time("created_at").notNull().defaultNow(),
+});
+
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
