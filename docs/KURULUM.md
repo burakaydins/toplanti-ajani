@@ -38,15 +38,26 @@ Ayrıca `GEMINI_MODEL` (güncel model listesinden hızlı/ucuz bir model) ile
 `GEMINI_PRICE_INPUT_PER_1M` ve `GEMINI_PRICE_OUTPUT_PER_1M` (fiyat sayfasından, dolar) doldur.
 Fiyatlar boşsa bütçe hesaplanamayacağı için Gemini kullanılmaz, Groq'a geçilir.
 
+Araştırma görevleri için `GEMINI_SEARCH_PRICE_PER_1000` ve `GEMINI_SEARCH_FREE_PER_MONTH` değerlerini de
+fiyat sayfasından yaz.
+
 ## 4. Groq anahtarı
-console.groq.com üzerinden ücretsiz bir anahtar al: `GROQ_API_KEY`. Yazıya dökme ve yedek analiz
-bunu kullanır. Gemini kurmadan yalnız Groq ile çalışmak için `LLM_MODE=free`.
+console.groq.com üzerinden ücretsiz bir anahtar al: `GROQ_API_KEY`. Varsayılan ayarda yazıya dökme ve
+yedek analiz bunu kullanır.
+
+- Yalnız Gemini ile çalışmak için `TRANSCRIPTION_MODE=gemini`; bu durumda Groq anahtarı olmadan yedek
+  mod çalışmaz.
+- Gemini kurmadan yalnız Groq ile çalışmak için `LLM_MODE=free`.
 
 ## 5. E-posta (isteğe bağlı)
 Gmail için uygulama şifresi oluştur: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`,
 `SMTP_PASS`, `SMTP_FROM`. Boş bırakılırsa bildirim gitmez ve e-posta görevleri hata verir.
 
-## 6. Çalıştır
+## 6. Kayıt klasörü (isteğe bağlı)
+`ZOOM_DIR` değerine Zoom'un kayıt klasörünün tam yolunu yaz (Mac'te genelde `/Users/<ad>/Documents/Zoom`).
+Yeni kayıtlar kendiliğinden alınır; `kayit.sh` de bu klasörü kullanır. Boş bırakılırsa kapalıdır.
+
+## 7. Çalıştır
 ```bash
 docker compose up -d --build
 ```

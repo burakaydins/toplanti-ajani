@@ -1,23 +1,35 @@
 # Toplantı Ajanı
 
 Toplantı kaydından not, geri bildirim ve görev çıkaran, görevleri **yalnızca senin onayınla**
-yürüten, kendi bilgisayarında çalışan bir araç.
+yürüten kişisel bir araç. Uygulama ve veritabanı kendi bilgisayarında çalışır; yazıya dökme ve analiz
+için **ses ve transkript Google (Gemini) ya da Groq sunucularına gönderilir.**
 
 ## Ne yapar
-- Kayıt dosyası (mp4, m4a, mp3, wav) yüklersin.
-- Özet, kararlar, aksiyon maddeleri, açık sorular ve toplantı geri bildirimi çıkar.
+- Kayıt (mp4, m4a, mp3, wav) üç yolla gelir: elle yüklersin, Zoom'un kayıt klasöründen kendiliğinden
+  alınır ya da Mac'te [`kayit.sh`](kayit.sh) ile toplantı sesini kaydedersin.
+- Özet, başlıklar, kararlar, aksiyon maddeleri, açık sorular ve toplantı geri bildirimi çıkar.
 - "Asistan, bunu e-posta olarak hazırla" gibi istekleri görev olarak listeler.
-- Onayladığında e-posta gönderir, Markdown doküman verir ya da web'de araştırıp kaynaklı not çıkarır.
+- Onayladığın görevi yürütür: e-posta gönderir (SMTP ayarı gerekir), Markdown doküman verir ya da
+  web'de araştırıp kaynaklı not çıkarır (Gemini gerekir).
+- Aylık harcama sınırı aşılacaksa Gemini'yi kullanmaz; Groq anahtarı varsa ona geçer.
 
 Henüz yok: toplantıya giren bot, canlı mod, yerel model (Ollama / Whisper), görev ve takvim
 entegrasyonları. Sırası [yol haritasında](docs/YOL_HARITASI.md).
 
+## Gerekenler
+- Docker (macOS'ta Docker Desktop ya da Colima)
+- Bir Gemini ve/veya Groq API anahtarı
+- Mac'te ses kaydı için: macOS 15 ya da üstü, Xcode komut satırı araçları ve ffmpeg
+
 ## Hızlı başlangıç
 ```bash
-cp .env.example .env    # doldur: docs/KURULUM.md
+cp .env.example .env
+```
+`.env` dosyasını [kurulum belgesine](docs/KURULUM.md) göre doldur, sonra:
+```bash
 docker compose up -d --build
 ```
-Sonra `.env`'deki `APP_BASE_URL` adresini aç.
+`.env`'deki `APP_BASE_URL` adresini aç.
 
 Belgeler: [Kurulum](docs/KURULUM.md) · [Kullanım](docs/KULLANIM.md) · [Spesifikasyon](docs/SPEC.md) ·
 [Yol haritası](docs/YOL_HARITASI.md) · [Katkı](CONTRIBUTING.md)
@@ -29,6 +41,7 @@ ffmpeg: LGPL/GPL, ayrı program olarak çalıştırılır). İleride eklenmesi p
 Elastic License 2.0 ile dağıtılır; açık kaynak sayılmaz ve kodu bu depoya kopyalanmaz.
 
 ## English
-A self-hosted meeting assistant: upload a recording and get notes, feedback and tasks. Tasks with
-outside effects (such as sending email) run only after you approve them. The interface and docs are
-in Turkish. MIT licensed.
+A personal meeting assistant that turns recordings into notes, feedback and tasks. The app and its
+database run on your own machine; audio and transcripts are sent to Google (Gemini) or Groq for
+processing. Tasks such as sending email or searching the web run only after you approve them. The
+interface and docs are in Turkish. MIT licensed.
