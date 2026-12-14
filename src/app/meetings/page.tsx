@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { logout } from "@/app/logout/actions";
+import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { StatusBadge } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
 import { UploadForm } from "@/components/upload-form";
 import { requireUserId } from "@/lib/auth";
 import { listMeetings } from "@/lib/meetings";
@@ -13,32 +12,29 @@ export default async function Meetings() {
   return (
     <main className="space-y-6">
       <AutoRefresh active={busy} />
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Toplantılar</h1>
-        <nav className="flex items-center gap-3">
-          <Link href="/settings" className="underline">
-            Ayarlar
-          </Link>
-          <form action={logout}>
-            <Button variant="outline">Çıkış</Button>
-          </form>
-        </nav>
-      </header>
+      <AppHeader />
+      <h1 className="text-2xl font-semibold">Toplantılar</h1>
       <UploadForm />
-      {meetings.length === 0 && <p>Henüz toplantı yok. İlk kaydını yukarıdan yükle.</p>}
-      <ul className="divide-y">
-        {meetings.map((m) => (
-          <li key={m.id} className="flex items-center justify-between gap-3 py-3">
-            <Link href={`/meetings/${m.id}`} className="underline">
-              {m.title}
-            </Link>
-            <span className="flex items-center gap-2 text-sm">
-              {m.createdAt.toLocaleDateString("tr-TR")}
-              <StatusBadge status={m.status} />
-            </span>
-          </li>
-        ))}
-      </ul>
+      {meetings.length === 0 ? (
+        <p className="text-muted-foreground">Henüz toplantı yok. İlk kaydını yukarıdan yükle.</p>
+      ) : (
+        <ul className="panel divide-border divide-y !py-1">
+          {meetings.map((m) => (
+            <li key={m.id}>
+              <Link
+                href={`/meetings/${m.id}`}
+                className="hover:text-primary flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5"
+              >
+                <span className="font-medium">{m.title}</span>
+                <span className="text-muted-foreground flex items-center gap-3 text-sm">
+                  {m.createdAt.toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}
+                  <StatusBadge status={m.status} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

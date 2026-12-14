@@ -22,19 +22,18 @@ export default async function Login({
   searchParams: Promise<{ hata?: string }>;
 }) {
   const { hata } = await searchParams;
-  const field = "w-full rounded border border-neutral-400 p-2";
   return (
-    <main className="mx-auto mt-24 max-w-sm space-y-4">
-      <h1 className="text-xl font-semibold">Toplantı Ajanı</h1>
+    <main className="panel mx-auto mt-20 max-w-sm space-y-4">
+      <h1 className="text-2xl font-semibold">Toplantı Ajanı</h1>
       {hata && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-destructive">
           E-posta veya şifre yanlış.
         </p>
       )}
       <form action={login} className="space-y-3">
         <label className="block">
           E-posta
-          <input name="email" type="email" required autoComplete="username" className={field} />
+          <input name="email" type="email" required autoComplete="username" className="field" />
         </label>
         <label className="block">
           Şifre
@@ -43,10 +42,12 @@ export default async function Login({
             type="password"
             required
             autoComplete="current-password"
-            className={field}
+            className="field"
           />
         </label>
-        <button className="w-full rounded bg-neutral-900 p-2 text-white">Giriş yap</button>
+        <button className="bg-primary text-primary-foreground w-full rounded-lg p-2.5 font-medium">
+          Giriş yap
+        </button>
       </form>
     </main>
   );

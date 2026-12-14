@@ -19,7 +19,7 @@ export function TaskCard({ task }: { task: MeetingDetail["tasks"][number] }) {
   const supported = task.type === "email_draft" || task.type === "document";
   const open = task.status === "pending_approval" || task.status === "failed";
   return (
-    <Card>
+    <Card className="[--card-spacing:--spacing(5)]">
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
           {task.title}

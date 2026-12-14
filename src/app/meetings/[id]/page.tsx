@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AppHeader } from "@/components/app-header";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { clock, NotesView } from "@/components/notes";
 import { StatusBadge } from "@/components/status-badge";
@@ -12,14 +12,20 @@ export default async function Meeting({ params }: { params: Promise<{ id: string
   if (!detail) notFound();
   const { meeting, transcript, notes, tasks } = detail;
   const working = tasks.some((t) => ["approved", "running"].includes(t.status));
+  const taskList = tasks.length > 0 && (
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold">Yapay zekaya verilen görevler</h2>
+      {tasks.map((task) => (
+        <TaskCard key={task.id} task={task} />
+      ))}
+    </section>
+  );
   return (
-    <main className="space-y-6">
+    <main className="space-y-8">
       <AutoRefresh active={working || !["done", "failed"].includes(meeting.status)} />
-      <Link href="/meetings" className="underline">
-        ← Toplantılar
-      </Link>
+      <AppHeader />
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{meeting.title}</h1>
+        <h1 className="text-2xl font-semibold">{meeting.title}</h1>
         <StatusBadge status={meeting.status} />
       </header>
       {meeting.status === "waiting_quota" && meeting.waitingUntil && (
@@ -33,24 +39,18 @@ export default async function Meeting({ params }: { params: Promise<{ id: string
           {meeting.error}
         </p>
       )}
-      {notes && <NotesView notes={notes} />}
-      {tasks.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-semibold">Yapay zekaya verilen görevler</h2>
-          {tasks.map((task) => (
-            <TaskCard key={task.id} task={task} />
-          ))}
-        </section>
-      )}
+      {notes ? <NotesView notes={notes}>{taskList}</NotesView> : taskList}
       {transcript && (
-        <details>
-          <summary className="cursor-pointer font-semibold">Transkript</summary>
-          <ul className="mt-2 space-y-1">
+        <details className="panel">
+          <summary className="cursor-pointer text-lg font-semibold">Transkript</summary>
+          <ul className="mt-4 space-y-2.5">
             {transcript.segments.map((s, i) => (
-              <li key={i}>
-                <span className="text-muted-foreground text-sm">{clock(s.start)}</span>{" "}
-                {s.speaker && <strong>{s.speaker}: </strong>}
-                {s.text}
+              <li key={i} className="timed">
+                <span className="stamp">{clock(s.start)}</span>
+                <span>
+                  {s.speaker && <strong>{s.speaker}: </strong>}
+                  {s.text}
+                </span>
               </li>
             ))}
           </ul>

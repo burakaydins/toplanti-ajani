@@ -37,7 +37,7 @@ export function UploadForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-lg border p-4">
+    <form onSubmit={submit} className="panel space-y-3">
       <h2 className="font-semibold">Kayıt yükle</h2>
       <div className="space-y-1">
         <Label htmlFor="file">Zoom kaydı (mp4, m4a, mp3, wav)</Label>

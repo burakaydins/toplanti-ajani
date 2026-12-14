@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AppHeader } from "@/components/app-header";
 import { TestConnection } from "@/components/test-connection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,17 +65,15 @@ export default async function SettingsPage({
   };
   return (
     <main className="space-y-6">
-      <Link href="/meetings" className="underline">
-        ← Toplantılar
-      </Link>
-      <h1 className="text-xl font-semibold">Ayarlar</h1>
+      <AppHeader />
+      <h1 className="text-2xl font-semibold">Ayarlar</h1>
       {hata && (
         <p role="alert" className="text-destructive">
           Ayarlar kaydedilemedi: bot adı boş olamaz, süre 1-3650 gün olmalı.
         </p>
       )}
       {kaydedildi && <p role="status">Kaydedildi.</p>}
-      <form action={save} className="space-y-3">
+      <form action={save} className="panel space-y-4">
         <div className="space-y-1">
           <Label htmlFor="botName">Bot adı</Label>
           <Input id="botName" name="botName" defaultValue={current.botName} required />
@@ -94,19 +92,14 @@ export default async function SettingsPage({
         </div>
         <div className="space-y-1">
           <Label htmlFor="llmMode">Analiz sağlayıcısı</Label>
-          <select
-            id="llmMode"
-            name="llmMode"
-            defaultValue={current.llmMode}
-            className="border-input block w-full rounded-lg border p-2"
-          >
+          <select id="llmMode" name="llmMode" defaultValue={current.llmMode} className="field">
             <option value="gemini">Gemini (aylık kredi)</option>
             <option value="free">Groq (ücretsiz)</option>
           </select>
         </div>
         <Button type="submit">Kaydet</Button>
       </form>
-      <section className="space-y-1">
+      <section className="panel space-y-1">
         <h2 className="font-semibold">Kullanım</h2>
         <p>
           Aktif sağlayıcı:{" "}
@@ -126,7 +119,7 @@ export default async function SettingsPage({
         <p>Groq ses, son 24 saat: {Math.round(audio / 60)} / 480 dakika</p>
       </section>
       <TestConnection />
-      <section className="space-y-1">
+      <section className="panel space-y-1">
         <h2 className="font-semibold">Verilerin nereye gidiyor?</h2>
         <p>
           Ses dosyaları ve veritabanı bu bilgisayarda kalır. Yazıya dökmek için ses,{" "}

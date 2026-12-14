@@ -4,75 +4,122 @@ import type { MeetingDetail } from "@/lib/detail";
 export const clock = (sec: number | null) =>
   sec === null ? "" : `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 
-function Section({ title, items }: { title: string; items: React.ReactNode[] }) {
+type Item = { at?: number | null; body: React.ReactNode };
+
+function Section({ title, items }: { title: string; items: Item[] }) {
   if (!items.length) return null;
+  const timed = items.some((item) => item.at != null);
   return (
-    <section className="space-y-1">
-      <h2 className="font-semibold">{title}</h2>
-      <ul className="list-disc space-y-1 pl-5">
-        {items.map((item, i) => (
-          <li key={i}>{item}</li>
-        ))}
+    <section className="space-y-2">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <ul className={timed ? "space-y-3" : "marker:text-primary list-disc space-y-1.5 pl-5"}>
+        {items.map((item, i) =>
+          timed ? (
+            <li key={i} className="timed">
+              <span className="stamp">{clock(item.at ?? null)}</span>
+              <div>{item.body}</div>
+            </li>
+          ) : (
+            <li key={i}>{item.body}</li>
+          ),
+        )}
       </ul>
     </section>
   );
 }
 
-const quote = (text: string, sec: number | null) => (
-  <span className="text-muted-foreground block text-sm">
-    {clock(sec)} “{text}”
-  </span>
+const quote = (text: string) => (
+  <span className="text-muted-foreground block text-sm">“{text}”</span>
 );
 
-export function NotesView({ notes }: { notes: NonNullable<MeetingDetail["notes"]> }) {
+const plain = (texts: string[]) => texts.map((body) => ({ body }));
+
+export function NotesView({
+  notes,
+  children,
+}: {
+  notes: NonNullable<MeetingDetail["notes"]>;
+  children?: React.ReactNode;
+}) {
   const topics = (notes.topics ?? []) as Notes["topics"];
   const decisions = (notes.decisions ?? []) as Notes["decisions"];
   const actions = (notes.actionItems ?? []) as Notes["actionItems"];
   const feedback = notes.feedback as Notes["feedback"] | null;
   const stats = notes.speakerStats as { speaker: string; percent: number }[] | null;
   return (
-    <div className="space-y-5">
-      <section className="space-y-1">
-        <h2 className="font-semibold">Özet</h2>
+    <div className="space-y-8">
+      <section className="panel space-y-2">
+        <h2 className="text-lg font-semibold">Özet</h2>
         <p>{notes.summary}</p>
       </section>
-      <Section
-        title="Konuşulan başlıklar"
-        items={topics.map((t) => (
-          <>
-            <strong>{t.title}</strong> {clock(t.timestampSec)}: {t.description}
-          </>
-        ))}
-      />
+      {children}
       <Section
         title="Kararlar"
-        items={decisions.map((d) => (
-          <>
-            {d.text}
-            {quote(d.sourceQuote, d.timestampSec)}
-          </>
-        ))}
+        items={decisions.map((d) => ({
+          at: d.timestampSec,
+          body: (
+            <>
+              {d.text}
+              {quote(d.sourceQuote)}
+            </>
+          ),
+        }))}
       />
       <Section
         title="Aksiyon maddeleri"
-        items={actions.map((a) => (
-          <>
-            {[a.who, a.what, a.due].filter(Boolean).join(" · ")}
-            {quote(a.sourceQuote, a.timestampSec)}
-          </>
-        ))}
+        items={actions.map((a) => ({
+          at: a.timestampSec,
+          body: (
+            <>
+              {a.who && <strong>{a.who}: </strong>}
+              {a.what}
+              {a.due && <span className="text-muted-foreground"> (son tarih: {a.due})</span>}
+              {quote(a.sourceQuote)}
+            </>
+          ),
+        }))}
       />
-      <Section title="Açık sorular" items={(notes.openQuestions ?? []) as string[]} />
-      {stats && (
-        <Section title="Konuşma dağılımı" items={stats.map((s) => `${s.speaker}: %${s.percent}`)} />
+      <Section title="Açık sorular" items={plain((notes.openQuestions ?? []) as string[])} />
+      <Section
+        title="Konuşulan başlıklar"
+        items={topics.map((t) => ({
+          at: t.timestampSec,
+          body: (
+            <>
+              <strong>{t.title}</strong>
+              <span className="block">{t.description}</span>
+            </>
+          ),
+        }))}
+      />
+      {stats && stats.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">Konuşma dağılımı</h2>
+          <ul className="space-y-2">
+            {stats.map((s) => (
+              <li key={s.speaker}>
+                <div className="flex justify-between gap-3 text-sm">
+                  <span>{s.speaker}</span>
+                  <span className="text-muted-foreground">%{s.percent}</span>
+                </div>
+                <div className="bg-muted h-1.5 rounded-full">
+                  <div
+                    className="bg-primary h-1.5 rounded-full"
+                    style={{ width: `${Math.min(100, s.percent)}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {feedback && (
         <>
-          <Section title="Gündemden sapmalar" items={feedback.agendaDrift} />
-          <Section title="Karara bağlanmayanlar" items={feedback.unresolved} />
+          <Section title="Gündemden sapmalar" items={plain(feedback.agendaDrift)} />
+          <Section title="Karara bağlanmayanlar" items={plain(feedback.unresolved)} />
           <Section
             title="Sonraki toplantı için öneriler"
-            items={feedback.suggestions.slice(0, 3)}
+            items={plain(feedback.suggestions.slice(0, 3))}
           />
         </>
       )}
