@@ -3,6 +3,12 @@ import AVFoundation
 import ScreenCaptureKit
 
 final class Watcher: NSObject, SCRecordingOutputDelegate, SCStreamDelegate {
+    // Dosya, kayıt durdurulduktan sonra yazılıp tamamlanır; bu akış o anı bildirir.
+    let (finished, done) = AsyncStream.makeStream(of: Void.self)
+
+    func recordingOutputDidFinishRecording(_ output: SCRecordingOutput) {
+        done.yield()
+    }
     func recordingOutput(_ output: SCRecordingOutput, didFailWithError error: Error) {
         fail("Kayıt yazılamadı: \(error.localizedDescription)")
     }
@@ -45,6 +51,12 @@ struct Kaydet {
             print("Kayıt başladı. Bitirmek için Enter'a bas.")
             _ = readLine()
             try await stream.stopCapture()
+
+            // Beklemeden çıkılırsa kayit.sh dosyayı henüz yerinde bulamaz.
+            DispatchQueue.global().asyncAfter(deadline: .now() + 60) {
+                fail("Kayıt dosyası tamamlanamadı.")
+            }
+            for await _ in watcher.finished { break }
         } catch {
             fail(
                 "Kayıt başlamadı: \(error.localizedDescription)\n"
