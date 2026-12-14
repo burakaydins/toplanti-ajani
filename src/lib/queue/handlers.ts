@@ -34,7 +34,7 @@ export async function runMeetingStep(
   lastAttempt = false,
 ): Promise<void> {
   const [exists] = await db.select().from(meetings).where(eq(meetings.id, meetingId));
-  if (!exists) return;
+  if (!exists || ["done", "failed"].includes(exists.status)) return;
   try {
     await (step === "transcribe" ? transcribe : analyze)(meetingId);
   } catch (error) {

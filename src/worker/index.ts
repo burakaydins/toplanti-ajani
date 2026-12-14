@@ -11,6 +11,12 @@ import { runTask } from "@/lib/tasks/approve";
 
 const boss = await getBoss();
 
+// Kuyruk dinleyicileri başlamadan önce yarım kalmış işler temizlenir; yoksa yeni başlayan iş de silinir.
+const sweep = (orphanRunning = false) =>
+  sweepStuck(orphanRunning).catch((e) => console.error("takılan iş taraması:", e.message));
+await sweep(true);
+setInterval(sweep, 5 * 60_000);
+
 // Her kuyruktan tek tek iş alınır: bütçe ve hız sınırı hesabı böylece tutar.
 async function on(name: JobName, handler: (data: JobData, lastAttempt: boolean) => Promise<void>) {
   const options = { batchSize: 1, includeMetadata: true } as const;
@@ -37,11 +43,6 @@ for (const [name, cron] of [
   await boss.schedule(name, cron, {}, { tz: "Europe/Istanbul" });
   await boss.send(name, {});
 }
-
-const sweep = (orphanRunning = false) =>
-  sweepStuck(orphanRunning).catch((e) => console.error("takılan iş taraması:", e.message));
-await sweep(true);
-setInterval(sweep, 5 * 60_000);
 
 const { ZOOM_WATCH_DIR } = env();
 if (ZOOM_WATCH_DIR) {

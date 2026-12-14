@@ -12,11 +12,13 @@ const liveJob = (key: "meetingId" | "taskId", id: ReturnType<typeof sql>) =>
  * `orphanRunning`: worker açılışında true; o an hiçbir görev gerçekten çalışıyor olamaz.
  */
 export async function sweepStuck(orphanRunning = false): Promise<void> {
+  const orphanMeeting = orphanRunning ? sql`m.status in ('transcribing', 'analyzing')` : sql`false`;
   await db.execute(sql`
-    update meetings m set status = 'failed', error = 'İş yarıda kaldı. Kaydı yeniden yükle.'
-    where m.status in ('scheduled', 'transcribing', 'analyzing', 'waiting_quota')
-      and m.created_at < ${GRACE}
-      and not ${liveJob("meetingId", sql`m.id`)}`);
+    update meetings m set status = 'failed', error = 'İş yarıda kaldı. Tekrar deneyebilirsin.'
+    where ${orphanMeeting}
+       or (m.status in ('scheduled', 'transcribing', 'analyzing', 'waiting_quota')
+           and coalesce(m.started_at, m.created_at) < ${GRACE}
+           and not ${liveJob("meetingId", sql`m.id`)})`);
 
   const interrupted =
     "Gönderim yarıda kaldı. E-posta gitmiş olabilir: yeniden onaylamadan önce Gönderilmiş klasörünü kontrol et.";

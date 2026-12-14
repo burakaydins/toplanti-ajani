@@ -25,7 +25,16 @@ export async function prepareDrafts(meetingId: string): Promise<void> {
     if (!executor) continue;
     try {
       const draft = await executor.prepare(task, meeting);
-      await db.update(agentTasks).set({ draft }).where(eq(agentTasks.id, task.id));
+      await db
+        .update(agentTasks)
+        .set({ draft })
+        .where(
+          and(
+            eq(agentTasks.id, task.id),
+            eq(agentTasks.status, "pending_approval"),
+            isNull(agentTasks.draft),
+          ),
+        );
     } catch (error) {
       console.error("taslak hazırlanamadı:", (error as Error).message);
     }

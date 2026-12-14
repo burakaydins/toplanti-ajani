@@ -39,8 +39,14 @@ async function macRanges(root: string, now: number): Promise<Range[]> {
     }
     const saved = await readFile(join(dir, "aralik.json"), "utf8").catch(() => null);
     if (saved) {
-      const { start, end } = JSON.parse(saved) as { start: number; end: number };
-      ranges.push({ from: start * 1000, to: end * 1000 + OVERLAP_MS });
+      try {
+        const { start, end } = JSON.parse(saved) as { start: number; end: number };
+        if (Number.isFinite(start) && Number.isFinite(end)) {
+          ranges.push({ from: start * 1000, to: end * 1000 + OVERLAP_MS });
+        }
+      } catch {
+        // Bozuk aralık dosyası diğer kayıtların alınmasını durdurmasın.
+      }
     }
   }
   return ranges;
@@ -104,8 +110,8 @@ export async function importRecordings(root: string, now = Date.now()): Promise<
   for (const dir of [...macDirs, root, ...zoomDirs]) {
     const fromZoom = !macDirs.includes(dir);
     for (const path of await recordingsIn(dir)) {
-      const info = await stat(path);
-      if (info.mtimeMs < since || now - info.mtimeMs < QUIET_MS) continue;
+      const info = await stat(path).catch(() => null);
+      if (!info || info.mtimeMs < since || now - info.mtimeMs < QUIET_MS) continue;
       // Aynı toplantı iki kez işlenip iki kez ücretlenmesin.
       if (fromZoom && mac.some((r) => info.mtimeMs >= r.from && info.mtimeMs <= r.to)) continue;
       if (info.size === 0 || info.size > env().MAX_UPLOAD_MB * 1024 * 1024) continue;

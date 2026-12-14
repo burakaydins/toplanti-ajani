@@ -76,3 +76,13 @@ test("başka hata yeniden denenir, son denemede failed olur", async () => {
   await expect(runMeetingStep(id, "transcribe", true)).rejects.toThrow("ağ hatası");
   expect(await meeting()).toMatchObject({ status: "failed", error: "ağ hatası" });
 });
+
+test("tamamlanmış ya da başarısız toplantıda gecikmiş iş yeniden çalışmaz", async () => {
+  await db.update(meetings).set({ status: "done" }).where(eq(meetings.id, id));
+  await runMeetingStep(id, "analyze");
+  expect(mocks.analyze).not.toHaveBeenCalled();
+
+  await db.update(meetings).set({ status: "failed" }).where(eq(meetings.id, id));
+  await runMeetingStep(id, "transcribe");
+  expect(mocks.transcribe).not.toHaveBeenCalled();
+});

@@ -67,3 +67,10 @@ test("mac kaydı sürerken zoom kaydını bekletir, bitince yalnız mac kaydın�
   expect(await importRecordings(root, start + 10 * MIN)).toBe(1);
   expect(await titles()).toEqual(["10.00"]);
 });
+
+test("bozuk aralik.json diğer kayıtların alınmasını engellemez", async () => {
+  await file("Mac kayitlari/bozuk/aralik.json", start + MIN, "{yarim");
+  await file("Toplanti B/audio1.m4a", start + MIN);
+  expect(await importRecordings(root, start + 5 * MIN)).toBe(1);
+  expect(await titles()).toEqual(["Toplanti B"]);
+});

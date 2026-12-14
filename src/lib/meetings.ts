@@ -28,7 +28,7 @@ export async function retryMeeting(userId: string, id: string): Promise<boolean>
   if (!(await getMeeting(userId, id))) return false;
   const [claimed] = await db
     .update(meetings)
-    .set({ status: "scheduled", error: null, waitingUntil: null })
+    .set({ status: "scheduled", error: null, waitingUntil: null, startedAt: new Date() })
     .where(and(eq(meetings.id, id), eq(meetings.status, "failed")))
     .returning();
   if (!claimed) return false;

@@ -161,3 +161,23 @@ test("kuyrukta canlı işi olan toplantıya dokunulmaz", async () => {
   await stopQueue();
   expect((await db.select().from(meetings))[0].status).toBe("scheduled");
 });
+
+test("yeni tekrar denenen eski toplantı ve başlangıç taraması doğru işlenir", async () => {
+  const retried = await makeMeeting("a@localhost.test");
+  const crashed = await makeMeeting("b@localhost.test");
+  const old = new Date(Date.now() - 30 * 60_000);
+  await db
+    .update(meetings)
+    .set({ createdAt: old, startedAt: new Date(), status: "scheduled" })
+    .where(eq(meetings.id, retried.meeting.id));
+  await db
+    .update(meetings)
+    .set({ status: "transcribing" })
+    .where(eq(meetings.id, crashed.meeting.id));
+
+  await sweepStuck(true);
+
+  const rows = await db.select().from(meetings);
+  expect(rows.find((m) => m.id === retried.meeting.id)?.status).toBe("scheduled");
+  expect(rows.find((m) => m.id === crashed.meeting.id)?.status).toBe("failed");
+});
