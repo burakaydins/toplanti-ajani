@@ -1,4 +1,3 @@
-import type { JobWithMetadata } from "pg-boss";
 import { runMeetingStep } from "@/lib/queue/handlers";
 import { getBoss } from "@/lib/queue/boss";
 import type { JobData, JobName } from "@/lib/queue/names";
@@ -7,13 +6,10 @@ const boss = await getBoss();
 
 // Her kuyruktan tek tek iş alınır: bütçe ve hız sınırı hesabı böylece tutar.
 async function on(name: JobName, handler: (data: JobData, lastAttempt: boolean) => Promise<void>) {
-  await boss.work<JobData>(
-    name,
-    { batchSize: 1, includeMetadata: true },
-    async ([job]: JobWithMetadata<JobData>[]) => {
-      await handler(job.data, job.retryCount >= job.retryLimit);
-    },
-  );
+  const options = { batchSize: 1, includeMetadata: true } as const;
+  await boss.work<JobData, void, typeof options>(name, options, async ([job]) => {
+    await handler(job.data, job.retryCount >= job.retryLimit);
+  });
 }
 
 await on("transcribe", (d, last) => runMeetingStep(d.meetingId!, "transcribe", last));
