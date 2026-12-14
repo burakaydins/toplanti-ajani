@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { agentTasks, meetingNotes, transcripts, type Segment } from "@/db/schema";
 import { pickProvider, runLLM } from "@/lib/ai/router";
 import { estimateTokens } from "@/lib/ai/types";
-import { env } from "@/lib/env";
+import { getSettings } from "@/lib/settings";
 import { CHUNK_SUMMARY } from "@/lib/prompts/chunk-summary";
 import { DETECT_TASKS } from "@/lib/prompts/detect-tasks";
 import { MERGE_NOTES } from "@/lib/prompts/merge-notes";
@@ -89,9 +89,10 @@ export async function analyzeMeeting(meetingId: string): Promise<void> {
   );
 
   const explicit: DetectedTask[] = [];
-  const hits = findTriggers(segments, env().BOT_NAME);
+  const { botName } = await getSettings();
+  const hits = findTriggers(segments, botName);
   if (hits.length) {
-    const system = `${DETECT_TASKS}\nBotun adı: ${env().BOT_NAME}`;
+    const system = `${DETECT_TASKS}\nBotun adı: ${botName}`;
     for (const chunk of chunkSegments(windows(segments, hits), maxTokens)) {
       explicit.push(...(await ask(meetingId, system, block(chunk), TasksSchema)).tasks);
     }

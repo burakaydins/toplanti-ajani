@@ -1,5 +1,6 @@
 import { z, type ZodType } from "zod";
 import { env } from "@/lib/env";
+import { getSettings } from "@/lib/settings";
 import { groqAudioSeconds, groqTokensLastDay, monthSpendUsd, recordUsage } from "./budget";
 import { QuotaError } from "./errors";
 import { createGemini, geminiCost, geminiTranscribe } from "./gemini";
@@ -30,7 +31,7 @@ async function geminiBlock(est: Estimate): Promise<"budget" | "no_price" | null>
 
 export async function pickProvider(est: Estimate): Promise<Picked> {
   const e = env();
-  if (e.LLM_MODE === "free") return { provider: createGroq(e) };
+  if ((await getSettings()).llmMode === "free") return { provider: createGroq(e) };
   const blocked = await geminiBlock(est);
   if (!blocked) return { provider: createGemini(e) };
   if (e.FALLBACK_MODE === "free") return { provider: createGroq(e), fallbackReason: blocked };

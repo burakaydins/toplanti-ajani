@@ -1,3 +1,6 @@
+import { backupDatabase } from "@/lib/backup";
+import { notifyMeetingDone, warnBudgetIfNeeded } from "@/lib/notify";
+import { purgeExpired } from "@/lib/retention";
 import { runMeetingStep } from "@/lib/queue/handlers";
 import { getBoss } from "@/lib/queue/boss";
 import type { JobData, JobName } from "@/lib/queue/names";
@@ -16,6 +19,21 @@ async function on(name: JobName, handler: (data: JobData, lastAttempt: boolean) 
 await on("transcribe", (d, last) => runMeetingStep(d.meetingId!, "transcribe", last));
 await on("analyze", (d, last) => runMeetingStep(d.meetingId!, "analyze", last));
 await on("execute-task", (d) => runTask(d.taskId!));
+await on("notify", async (d) => {
+  await warnBudgetIfNeeded().catch((e) => console.error("bütçe uyarısı:", e.message));
+  await notifyMeetingDone(d.meetingId!);
+});
+await on("cleanup", async () => void (await purgeExpired()));
+await on("backup", async () => void (await backupDatabase()));
+
+// Bilgisayar gece kapalı olabilir; bu yüzden açılışta da bir kez çalışır.
+for (const [name, cron] of [
+  ["cleanup", "0 3 * * *"],
+  ["backup", "30 3 * * *"],
+] as const) {
+  await boss.schedule(name, cron, {}, { tz: "Europe/Istanbul" });
+  await boss.send(name, {});
+}
 
 console.log("worker hazır");
 
