@@ -36,7 +36,10 @@ async function call(env: Env, client: Client | undefined, request: object) {
       outputTokens: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0),
     };
   } catch (error) {
-    if ((error as { status?: number }).status === 429) {
+    const { status } = error as { status?: number };
+    // Ön ödemeli hesapta bakiye bitince 402 döner.
+    if (status === 402) throw new BillingError((error as Error).message);
+    if (status === 429) {
       const { message } = error as Error;
       if (/credit|billing|prepay/i.test(message)) throw new BillingError(message);
       throw new QuotaError("Gemini kotası dolu", 600);

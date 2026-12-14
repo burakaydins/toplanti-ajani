@@ -96,6 +96,13 @@ test("kredi bitmişse sonsuz beklemek yerine groq'a geçer", async () => {
   expect((await ask()).text).toBe("groq");
 });
 
+test("ön ödeme bakiyesi bitince (402) groq'a geçer", async () => {
+  gemini.generateContent.mockRejectedValue(
+    Object.assign(new Error("Payment Required"), { status: 402 }),
+  );
+  expect((await ask()).text).toBe("groq");
+});
+
 test("gemini transkriptinde dakika:saniye damgası kabul edilir", async () => {
   setEnv({ TRANSCRIPTION_MODE: "gemini" });
   gemini.generateContent.mockResolvedValue(
