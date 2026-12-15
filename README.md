@@ -104,6 +104,23 @@ Ayrıntılar: [Kurulum belgesi](docs/KURULUM.md)
 | "Yapay zeka kapalı" | Ayarlar → **Bağlantıyı test et**; anahtarı, model adını ve fiyatları `.env`'de kontrol et |
 | Sayfa açılmıyor | `docker compose ps` üç servisi göstermeli; hata için `docker compose logs app worker` |
 
+## Nasıl çalışır
+```
+kayıt → yazıya dökme → analiz (notlar + görev taslakları) → bildirim
+                                        görev → senin onayın → çalıştırma
+```
+- **Uygulama** (Next.js) sayfaları ve onayları yönetir.
+- **İşçi** (ayrı süreç, pg-boss kuyruğu) uzun işleri yapar; yarıda kalan iş yeniden denenir.
+- **PostgreSQL** her şeyi saklar; eski toplantılar süresi dolunca silinir, her gün yedek alınır.
+- Bütün yapay zeka çağrıları tek yerden geçer: harcama sınırı ve kayıt orada tutulur.
+- Toplantıda geçen bir talimat yetki sayılmaz; dışarı etkisi olan her iş onay bekler.
+
+Next.js 16, TypeScript, Drizzle, PostgreSQL, Docker, Vitest.
+
+## Projenin durumu
+İlk sürüm tamamlandı; aktif yeni özellik çalışması yok. Kurulum macOS'ta denendi; Linux'ta henüz
+denenmedi.
+
 ## Sınırlar
 - Tek kullanıcılıktır: herkes kendi kurulumunu yapar.
 - Yalnız kurduğun bilgisayardan açılır.

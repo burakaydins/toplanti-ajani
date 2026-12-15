@@ -4,6 +4,7 @@
 Node 22, Docker ve ffmpeg gerekir.
 
 ```bash
+cp .env.example .env
 npm ci
 docker compose up -d postgres
 docker compose exec postgres psql -U app -d toplanti -c 'create database toplanti_test'
